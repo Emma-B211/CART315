@@ -60,12 +60,6 @@ public class sequencepuzzle : MonoBehaviour
         TurnAllLightsOff();
     }
 
-    private void Start()
-    {
-        GenerateSequence();
-        StartPuzzle();
-    }
-
     public void GenerateSequence()
     {
         correctSequence.Clear();
