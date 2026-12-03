@@ -29,6 +29,7 @@ public class LabLoopManager : MonoBehaviour
         StartRoom();
     }
 
+    // Called when a puzzle is solved
     public void PuzzleSolved()
     {
         if (resetting) return;
@@ -36,6 +37,7 @@ public class LabLoopManager : MonoBehaviour
         StartCoroutine(SuccessReset());
     }
 
+    // Called when a puzzle is failed
     public void PuzzleFailed()
     {
         if (resetting) return;
@@ -51,23 +53,50 @@ public class LabLoopManager : MonoBehaviour
 
         yield return new WaitForSeconds(resetDelay);
 
-        currentRoom++;
-
-        if (currentRoom >= 5)
+        // Rooms 1-3 progress normally
+        if (currentRoom < 3)
         {
-            ShowMessage("Congratulations. You are free!");
+            currentRoom++;
 
-            yield return new WaitForSeconds(3f);
-
-            ShowMessage("EXPERIMENT RESTARTING...");
-
-            yield return new WaitForSeconds(resetDelay);
-
-            currentRoom = 0;
+            ResetPlayer();
+            StartRoom();
         }
+        else
+        {
+            // Room 4 puzzle is complete.
+            // Unlock the fifth door instead of restarting here.
+            ShowMessage("FINAL SEQUENCE COMPLETE. DOOR 5 UNLOCKED.");
+        }
+
+        resetting = false;
+    }
+
+    // Called when the player opens Door 5
+    public void FinalDoorOpened()
+    {
+        if (resetting) return;
+
+        StartCoroutine(FinalLoopReset());
+    }
+
+    IEnumerator FinalLoopReset()
+    {
+        resetting = true;
+
+        ShowMessage("Congratulations. You are free!");
+
+        yield return new WaitForSeconds(3f);
+
+        ShowMessage("EXPERIMENT RESTARTING...");
+
+        yield return new WaitForSeconds(resetDelay);
+
+        currentRoom = 0;
 
         ResetPlayer();
         StartRoom();
+
+        ShowMessage("Welcome back, subject. Please begin again.");
 
         resetting = false;
     }

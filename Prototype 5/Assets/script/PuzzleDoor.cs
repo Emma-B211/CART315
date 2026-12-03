@@ -48,15 +48,21 @@ public class PuzzleDoor : MonoBehaviour
     }
 
     public void OpenDoor()
+{
+    if (!unlocked || opened)
+        return;
+
+    opened = true;
+
+    targetRotation = closedRotation *
+        Quaternion.Euler(openRotation);
+
+    if (doorNumber == 5)
     {
-        if (!unlocked || opened)
-            return;
-
-        opened = true;
-
-        targetRotation = closedRotation *
-            Quaternion.Euler(openRotation);
+        FindFirstObjectByType<LabLoopManager>()
+            .FinalDoorOpened();
     }
+}
 
     public bool IsUnlocked()
     {
