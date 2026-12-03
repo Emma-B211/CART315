@@ -5,155 +5,203 @@ using System.Collections.Generic;
 
 public class sequencepuzzle : MonoBehaviour
 {
-    [Header("Puzzle Buttons")]
-    [SerializeField] private PuzzleLightButton[] buttons;
+    [Header("Room Settings")]
+    public int roomNumber = 1;
+    public int sequenceLength = 3;
 
-    [Header("Door References")]
-    public PuzzleDoor[] doors;
+    [Header("Puzzle Manager")]
+    public LabLoopManager manager;
 
-    [Header("Difficulty Settings")]
-    public int startingLength = 2;
-    public float startingSpeed = 0.8f;
+    [Header("Individual Lights")]
+    public Renderer greenLight;
+    public Renderer blueLight;
+    public Renderer purpleLight;
+    public Renderer orangeLight;
 
-    private List<int> sequence = new List<int>();
+    [Header("Light Colours")]
+    public Color greenColor = new Color(0.1f, 1f, 0.2f);
+    public Color blueColor = new Color(0.1f, 0.6f, 1f);
+    public Color purpleColor = new Color(0.7f, 0.1f, 1f);
+    public Color orangeColor = new Color(1f, 0.4f, 0.05f);
 
-    private int playerInput = 0;
-    private int currentDoor = 0;
+    [Header("Light Settings")]
+    public float lightDuration = 0.7f;
+    public float lightPause = 0.3f;
+    public float sequenceStartDelay = 1f;
 
-    private float flashSpeed;
+    private List<int> correctSequence = new List<int>();
+    private int playerProgress = 0;
+
     private bool acceptingInput = false;
     private bool completed = false;
+    private bool playingSequence = false;
+
+    private Renderer[] lights;
+    private Color[] colours;
 
     private void Awake()
     {
-        buttons = GetComponentsInChildren<PuzzleLightButton>();
+        lights = new Renderer[]
+        {
+            greenLight,
+            blueLight,
+            purpleLight,
+            orangeLight
+        };
+
+        colours = new Color[]
+        {
+            greenColor,
+            blueColor,
+            purpleColor,
+            orangeColor
+        };
+
+        TurnAllLightsOff();
     }
 
-    void Start()
+    private void Start()
     {
-        StartDoorPuzzle(0);
+        GenerateSequence();
+        StartPuzzle();
     }
 
-    public void StartDoorPuzzle(int doorNumber)
+    public void GenerateSequence()
     {
-        currentDoor = doorNumber;
-        completed = false;
-
-        SetDifficulty(doorNumber);
-        ResetPuzzle();
-    }
-
-    public void SetDifficulty(int doorNumber)
-    {
-        int sequenceLength = startingLength + doorNumber * 2;
-
-        flashSpeed = Mathf.Max(
-            0.2f,
-            startingSpeed - doorNumber * 0.12f
-        );
-
-        sequence.Clear();
+        correctSequence.Clear();
 
         for (int i = 0; i < sequenceLength; i++)
         {
-            sequence.Add(Random.Range(0, buttons.Length));
+            int colour = Random.Range(0, 4);
+            correctSequence.Add(colour);
+        }
+    }
+
+    public void StartPuzzle()
+    {
+        StopAllCoroutines();
+
+        playerProgress = 0;
+        completed = false;
+        acceptingInput = false;
+        playingSequence = false;
+
+        TurnAllLightsOff();
+
+        StartCoroutine(ShowSequence());
+    }
+
+    private IEnumerator ShowSequence()
+    {
+        playingSequence = true;
+        acceptingInput = false;
+
+        yield return new WaitForSeconds(sequenceStartDelay);
+
+        foreach (int colour in correctSequence)
+        {
+            SetLight(colour, true);
+
+            yield return new WaitForSeconds(lightDuration);
+
+            SetLight(colour, false);
+
+            yield return new WaitForSeconds(lightPause);
+        }
+
+        playingSequence = false;
+        acceptingInput = true;
+    }
+
+    public void ButtonPressed(int colourIndex)
+    {
+        if (!acceptingInput || completed || playingSequence)
+            return;
+
+        if (colourIndex < 0 || colourIndex > 3)
+            return;
+
+        if (colourIndex == correctSequence[playerProgress])
+        {
+            playerProgress++;
+
+            if (playerProgress >= correctSequence.Count)
+            {
+                PuzzleCompleted();
+            }
+        }
+        else
+        {
+            PuzzleFailed();
+        }
+    }
+
+    private void PuzzleCompleted()
+    {
+        completed = true;
+        acceptingInput = false;
+
+        TurnAllLightsOff();
+
+        if (manager != null)
+        {
+            manager.PuzzleSolved(roomNumber);
+        }
+    }
+
+    private void PuzzleFailed()
+    {
+        acceptingInput = false;
+
+        StopAllCoroutines();
+
+        TurnAllLightsOff();
+
+        if (manager != null)
+        {
+            manager.PuzzleFailed();
+        }
+    }
+
+    private void SetLight(int index, bool on)
+    {
+        if (index < 0 || index >= lights.Length)
+            return;
+
+        if (lights[index] == null)
+            return;
+
+        Material material = lights[index].material;
+
+        if (on)
+        {
+            material.EnableKeyword("_EMISSION");
+            material.SetColor("_EmissionColor", colours[index] * 3f);
+            material.color = colours[index];
+        }
+        else
+        {
+            material.SetColor("_EmissionColor", Color.black);
+            material.color = Color.black;
+        }
+    }
+
+    private void TurnAllLightsOff()
+    {
+        for (int i = 0; i < lights.Length; i++)
+        {
+            SetLight(i, false);
         }
     }
 
     public void ResetPuzzle()
     {
-        StopAllCoroutines();
-
-        acceptingInput = false;
-        playerInput = 0;
-
-        foreach (PuzzleLightButton button in buttons)
-        {
-            button.SetInteractable(false);
-            button.ResetVisual();
-        }
-
         GenerateSequence();
-
-        StartCoroutine(ShowSequence());
+        StartPuzzle();
     }
 
-    void GenerateSequence()
+    public bool IsCompleted()
     {
-        int length = sequence.Count;
-
-        sequence.Clear();
-
-        for (int i = 0; i < length; i++)
-        {
-            sequence.Add(Random.Range(0, buttons.Length));
-        }
-    }
-
-    IEnumerator ShowSequence()
-    {
-        acceptingInput = false;
-
-        yield return new WaitForSeconds(1f);
-
-        foreach (int index in sequence)
-        {
-            buttons[index].Flash();
-
-            yield return new WaitForSeconds(flashSpeed);
-
-            buttons[index].ResetVisual();
-
-            yield return new WaitForSeconds(0.2f);
-        }
-
-        acceptingInput = true;
-
-        foreach (PuzzleLightButton button in buttons)
-        {
-            button.SetInteractable(true);
-        }
-    }
-
-    public void ButtonPressed(int buttonIndex)
-    {
-        if (!acceptingInput || completed)
-            return;
-
-        if (sequence[playerInput] == buttonIndex)
-        {
-            playerInput++;
-
-            if (playerInput >= sequence.Count)
-            {
-                acceptingInput = false;
-                completed = true;
-
-                foreach (PuzzleLightButton button in buttons)
-                    button.SetInteractable(false);
-
-               doors[currentDoor].UnlockDoor();
-
-            FindFirstObjectByType<RoomProgression>()
-                .CompleteRoom();
-
-                Debug.Log("Door " + (currentDoor + 1) + " unlocked!");
-            }
-        }
-        else
-        {
-            acceptingInput = false;
-
-            foreach (PuzzleLightButton button in buttons)
-                button.SetInteractable(false);
-
-            FindFirstObjectByType<LabLoopManager>()
-                .PuzzleFailed();
-        }
-    }
-
-    public int GetCurrentDoor()
-    {
-        return currentDoor;
+        return completed;
     }
 }
