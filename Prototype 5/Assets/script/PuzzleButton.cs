@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using System.Collections;
 
 public class PuzzleButton : MonoBehaviour
 {
@@ -12,8 +13,6 @@ public class PuzzleButton : MonoBehaviour
 
     [Header("Button Visual")]
     public Renderer buttonRenderer;
-
-    public Color buttonColour;
     public Color pressedGlow = Color.white;
 
     [Header("Press Settings")]
@@ -32,7 +31,8 @@ public class PuzzleButton : MonoBehaviour
 
             buttonMaterial.EnableKeyword("_EMISSION");
 
-            originalEmission = buttonMaterial.GetColor("_EmissionColor");
+            originalEmission =
+                buttonMaterial.GetColor("_EmissionColor");
         }
     }
 
@@ -46,12 +46,13 @@ public class PuzzleButton : MonoBehaviour
 
         puzzle.ButtonPressed(colourIndex);
 
-        StartCoroutine(AnimateButton());
+        if (!isAnimating)
+            StartCoroutine(AnimateButton());
     }
 
-    private System.Collections.IEnumerator AnimateButton()
+    private IEnumerator AnimateButton()
     {
-        if (buttonMaterial == null || isAnimating)
+        if (buttonMaterial == null)
             yield break;
 
         isAnimating = true;
@@ -69,10 +70,5 @@ public class PuzzleButton : MonoBehaviour
         );
 
         isAnimating = false;
-    }
-
-    private void OnMouseDown()
-    {
-        Interact();
     }
 }
