@@ -1,10 +1,10 @@
 
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 public class PuzzleButton : MonoBehaviour
 {
-    public SequencePuzzle puzzle;
+    [Header("Button Settings")]
+    public sequencepuzzle puzzle;
 
     public int buttonIndex;
 
@@ -34,15 +34,9 @@ public class PuzzleButton : MonoBehaviour
 
     public void Interact()
     {
-        if (!interactable) return;
+        if (!interactable)
+            return;
 
         puzzle.ButtonPressed(buttonIndex);
-    }
-
-
-    // Update is called once per frame
-    void Update()
-    {
-        
     }
 }

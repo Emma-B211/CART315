@@ -3,44 +3,57 @@ using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 
-public class SequencePuzzle : MonoBehaviour
+public class sequencepuzzle : MonoBehaviour
 {
     [Header("Puzzle Buttons")]
     public PuzzleButton[] buttons;
 
-    [Header("Difficulty")]
+    [Header("Door References")]
+    public PuzzleDoor[] doors;
+
+    [Header("Difficulty Settings")]
     public int startingLength = 2;
     public float startingSpeed = 0.8f;
 
     private List<int> sequence = new List<int>();
 
     private int playerInput = 0;
-    private float flashSpeed;
+    private int currentDoor = 0;
 
+    private float flashSpeed;
     private bool acceptingInput = false;
+    private bool completed = false;
 
     void Start()
     {
-        SetDifficulty(0);
+        StartDoorPuzzle(0);
+    }
+
+    public void StartDoorPuzzle(int doorNumber)
+    {
+        currentDoor = doorNumber;
+        completed = false;
+
+        SetDifficulty(doorNumber);
         ResetPuzzle();
     }
 
-    public void SetDifficulty(int room)
+   public void SetDifficulty(int doorNumber)
+{
+    int sequenceLength = startingLength + doorNumber * 2;
+
+    flashSpeed = Mathf.Max(
+        0.2f,
+        startingSpeed - doorNumber * 0.12f
+    );
+
+    sequence.Clear();
+
+    for (int i = 0; i < sequenceLength; i++)
     {
-        int sequenceLength = startingLength + room * 2;
-
-        flashSpeed = Mathf.Max(
-            0.2f,
-            startingSpeed - room * 0.12f
-        );
-
-        sequence.Clear();
-
-        for (int i = 0; i < sequenceLength; i++)
-        {
-            sequence.Add(Random.Range(0, buttons.Length));
-        }
+        sequence.Add(Random.Range(0, buttons.Length));
     }
+}
 
     public void ResetPuzzle()
     {
@@ -56,12 +69,12 @@ public class SequencePuzzle : MonoBehaviour
         }
 
         GenerateSequence();
+
         StartCoroutine(ShowSequence());
     }
 
     void GenerateSequence()
     {
-        // Generate a new sequence for the current attempt.
         int length = sequence.Count;
 
         sequence.Clear();
@@ -95,13 +108,12 @@ public class SequencePuzzle : MonoBehaviour
         {
             button.SetInteractable(true);
         }
-
-        Debug.Log("Repeat the sequence!");
     }
 
     public void ButtonPressed(int buttonIndex)
     {
-        if (!acceptingInput) return;
+        if (!acceptingInput || completed)
+            return;
 
         if (sequence[playerInput] == buttonIndex)
         {
@@ -110,12 +122,14 @@ public class SequencePuzzle : MonoBehaviour
             if (playerInput >= sequence.Count)
             {
                 acceptingInput = false;
+                completed = true;
 
                 foreach (PuzzleButton button in buttons)
                     button.SetInteractable(false);
 
-                FindFirstObjectByType<LabLoopManager>()
-                    .PuzzleSolved();
+                doors[currentDoor].UnlockDoor();
+
+                Debug.Log("Door " + (currentDoor + 1) + " unlocked!");
             }
         }
         else
@@ -128,5 +142,10 @@ public class SequencePuzzle : MonoBehaviour
             FindFirstObjectByType<LabLoopManager>()
                 .PuzzleFailed();
         }
+    }
+
+    public int GetCurrentDoor()
+    {
+        return currentDoor;
     }
 }

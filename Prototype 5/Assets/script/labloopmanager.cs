@@ -11,7 +11,7 @@ public class LabLoopManager : MonoBehaviour
     public CharacterController characterController;
 
     [Header("Puzzle References")]
-    public SequencePuzzle puzzle;
+    public sequencepuzzle puzzle;
 
     [Header("UI")]
     public TMP_Text messageText;
