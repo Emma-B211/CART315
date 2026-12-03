@@ -9,23 +9,40 @@ public class LetterInteractable : MonoBehaviour
     public Camera playerCamera;
     public GameObject readingPanel;
     public TMP_Text interactionPrompt;
+    public TMP_Text letterContent;
+
+    [Header("Letter Settings")]
+    [TextArea(10, 20)]
+    public string letterText =
+        "Hello [Test Subject Name Here],\n\n" +
+        "You've been chosen to partake in this experiment.\n\n" +
+        "Before you ask why, if you allow us to collect the data of\n" +
+        "your success, we promise to let you go and reunite with your family.\n\n" +
+        "We appreciate your cooperation.\n\n" +
+        "\t-Head Scientist.";
 
     [Header("Player Settings")]
     public MonoBehaviour playerController;
+    public CursorUI cursorUI;
 
     [Header("Interaction Settings")]
     public float interactionDistance = 3f;
-    public CursorUI cursorUI;
 
     private bool isReading = false;
-    private bool wasCursorLocked;
 
-    void Start()
+    void Awake()
     {
-        readingPanel.SetActive(false);
+        if (readingPanel != null)
+            readingPanel.SetActive(false);
 
         if (interactionPrompt != null)
             interactionPrompt.gameObject.SetActive(false);
+    }
+
+    void Start()
+    {
+        if (cursorUI != null)
+            cursorUI.ShowReticle(true);
     }
 
     void Update()
@@ -46,8 +63,11 @@ public class LetterInteractable : MonoBehaviour
 
     void CheckForLetter()
     {
-        Ray ray = playerCamera.ScreenPointToRay(
-            new Vector3(Screen.width / 2f, Screen.height / 2f)
+        if (playerCamera == null)
+            return;
+
+        Ray ray = playerCamera.ViewportPointToRay(
+            new Vector3(0.5f, 0.5f, 0f)
         );
 
         bool lookingAtLetter = false;
@@ -55,14 +75,17 @@ public class LetterInteractable : MonoBehaviour
         if (Physics.Raycast(ray, out RaycastHit hit,
             interactionDistance))
         {
-            lookingAtLetter = hit.collider.gameObject == gameObject;
+            Transform hitTransform = hit.collider.transform;
+
+            lookingAtLetter =
+                hitTransform == transform ||
+                hitTransform.IsChildOf(transform) ||
+                transform.IsChildOf(hitTransform);
         }
 
         if (interactionPrompt != null)
         {
-            interactionPrompt.gameObject.SetActive(
-                lookingAtLetter
-            );
+            interactionPrompt.gameObject.SetActive(lookingAtLetter);
 
             if (lookingAtLetter)
                 interactionPrompt.text = "Press E to read letter";
@@ -78,28 +101,35 @@ public class LetterInteractable : MonoBehaviour
 
     public void OpenLetter()
     {
+        if (isReading || readingPanel == null || letterContent == null)
+            return;
+
         isReading = true;
 
+        // Display the letter
+        letterContent.text = letterText;
         readingPanel.SetActive(true);
 
         if (interactionPrompt != null)
             interactionPrompt.gameObject.SetActive(false);
 
+        if (cursorUI != null)
+            cursorUI.ShowReticle(false);
+
+        // Stop player movement
         if (playerController != null)
             playerController.enabled = false;
 
-        wasCursorLocked =
-            Cursor.lockState == CursorLockMode.Locked;
-
+        // Unlock mouse for reading
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
-
-        if (cursorUI != null)
-    cursorUI.ShowReticle(false);
     }
 
     public void CloseLetter()
     {
+        if (!isReading)
+            return;
+
         isReading = false;
 
         readingPanel.SetActive(false);
@@ -107,14 +137,10 @@ public class LetterInteractable : MonoBehaviour
         if (playerController != null)
             playerController.enabled = true;
 
-        Cursor.lockState = wasCursorLocked
-            ? CursorLockMode.Locked
-            : CursorLockMode.None;
-
-        Cursor.visible = !wasCursorLocked;
-        
         if (cursorUI != null)
-    cursorUI.ShowReticle(true);
-      
+            cursorUI.ShowReticle(true);
+
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
     }
 }
