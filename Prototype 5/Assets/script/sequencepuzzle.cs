@@ -29,7 +29,12 @@ public class sequencepuzzle : MonoBehaviour
     public float lightPause = 0.3f;
     public float sequenceStartDelay = 1f;
 
+    [Header("Glow Settings")]
+    public float inactiveGlow = 0.15f;
+    public float activeGlow = 3f;
+
     private List<int> correctSequence = new List<int>();
+
     private int playerProgress = 0;
 
     private bool acceptingInput = false;
@@ -60,6 +65,16 @@ public class sequencepuzzle : MonoBehaviour
         TurnAllLightsOff();
     }
 
+    private void Start()
+    {
+        // The manager controls when each room starts.
+        // Only generate a sequence here if one hasn't been generated.
+        if (correctSequence.Count == 0)
+        {
+            GenerateSequence();
+        }
+    }
+
     public void GenerateSequence()
     {
         correctSequence.Clear();
@@ -81,6 +96,11 @@ public class sequencepuzzle : MonoBehaviour
         playingSequence = false;
 
         TurnAllLightsOff();
+
+        if (correctSequence.Count == 0)
+        {
+            GenerateSequence();
+        }
 
         StartCoroutine(ShowSequence());
     }
@@ -105,6 +125,8 @@ public class sequencepuzzle : MonoBehaviour
 
         playingSequence = false;
         acceptingInput = true;
+
+        Debug.Log("Room " + roomNumber + ": Enter the light sequence!");
     }
 
     public void ButtonPressed(int colourIndex)
@@ -117,7 +139,12 @@ public class sequencepuzzle : MonoBehaviour
 
         if (colourIndex == correctSequence[playerProgress])
         {
+            Debug.Log("Correct button!");
+
             playerProgress++;
+
+            StopCoroutine("TurnOffPressedLight");
+            StartCoroutine(TurnOffPressedLight(colourIndex));
 
             if (playerProgress >= correctSequence.Count)
             {
@@ -126,6 +153,8 @@ public class sequencepuzzle : MonoBehaviour
         }
         else
         {
+            Debug.Log("Incorrect sequence!");
+
             PuzzleFailed();
         }
     }
@@ -136,6 +165,8 @@ public class sequencepuzzle : MonoBehaviour
         acceptingInput = false;
 
         TurnAllLightsOff();
+
+        Debug.Log("Room " + roomNumber + " completed!");
 
         if (manager != null)
         {
@@ -151,10 +182,21 @@ public class sequencepuzzle : MonoBehaviour
 
         TurnAllLightsOff();
 
+        Debug.Log("Puzzle failed! Resetting experiment.");
+
         if (manager != null)
         {
             manager.PuzzleFailed();
         }
+    }
+
+    private IEnumerator TurnOffPressedLight(int index)
+    {
+        SetLight(index, true);
+
+        yield return new WaitForSeconds(0.2f);
+
+        SetLight(index, false);
     }
 
     private void SetLight(int index, bool on)
@@ -167,16 +209,21 @@ public class sequencepuzzle : MonoBehaviour
 
         Material material = lights[index].material;
 
+        material.EnableKeyword("_EMISSION");
+
         if (on)
         {
-            material.EnableKeyword("_EMISSION");
-            material.SetColor("_EmissionColor", colours[index] * 3f);
-            material.color = colours[index];
+            material.SetColor(
+                "_EmissionColor",
+                colours[index] * activeGlow
+            );
         }
         else
         {
-            material.SetColor("_EmissionColor", Color.black);
-            material.color = Color.black;
+            material.SetColor(
+                "_EmissionColor",
+                colours[index] * inactiveGlow
+            );
         }
     }
 
