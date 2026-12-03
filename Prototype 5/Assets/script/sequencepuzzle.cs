@@ -6,7 +6,7 @@ using System.Collections.Generic;
 public class sequencepuzzle : MonoBehaviour
 {
     [Header("Puzzle Buttons")]
-    public PuzzleButton[] buttons;
+    [SerializeField] private PuzzleLightButton[] buttons;
 
     [Header("Door References")]
     public PuzzleDoor[] doors;
@@ -24,6 +24,11 @@ public class sequencepuzzle : MonoBehaviour
     private bool acceptingInput = false;
     private bool completed = false;
 
+    private void Awake()
+    {
+        buttons = GetComponentsInChildren<PuzzleLightButton>();
+    }
+
     void Start()
     {
         StartDoorPuzzle(0);
@@ -38,22 +43,22 @@ public class sequencepuzzle : MonoBehaviour
         ResetPuzzle();
     }
 
-   public void SetDifficulty(int doorNumber)
-{
-    int sequenceLength = startingLength + doorNumber * 2;
-
-    flashSpeed = Mathf.Max(
-        0.2f,
-        startingSpeed - doorNumber * 0.12f
-    );
-
-    sequence.Clear();
-
-    for (int i = 0; i < sequenceLength; i++)
+    public void SetDifficulty(int doorNumber)
     {
-        sequence.Add(Random.Range(0, buttons.Length));
+        int sequenceLength = startingLength + doorNumber * 2;
+
+        flashSpeed = Mathf.Max(
+            0.2f,
+            startingSpeed - doorNumber * 0.12f
+        );
+
+        sequence.Clear();
+
+        for (int i = 0; i < sequenceLength; i++)
+        {
+            sequence.Add(Random.Range(0, buttons.Length));
+        }
     }
-}
 
     public void ResetPuzzle()
     {
@@ -62,7 +67,7 @@ public class sequencepuzzle : MonoBehaviour
         acceptingInput = false;
         playerInput = 0;
 
-        foreach (PuzzleButton button in buttons)
+        foreach (PuzzleLightButton button in buttons)
         {
             button.SetInteractable(false);
             button.ResetVisual();
@@ -104,7 +109,7 @@ public class sequencepuzzle : MonoBehaviour
 
         acceptingInput = true;
 
-        foreach (PuzzleButton button in buttons)
+        foreach (PuzzleLightButton button in buttons)
         {
             button.SetInteractable(true);
         }
@@ -124,10 +129,13 @@ public class sequencepuzzle : MonoBehaviour
                 acceptingInput = false;
                 completed = true;
 
-                foreach (PuzzleButton button in buttons)
+                foreach (PuzzleLightButton button in buttons)
                     button.SetInteractable(false);
 
-                doors[currentDoor].UnlockDoor();
+               doors[currentDoor].UnlockDoor();
+
+            FindFirstObjectByType<RoomProgression>()
+                .CompleteRoom();
 
                 Debug.Log("Door " + (currentDoor + 1) + " unlocked!");
             }
@@ -136,7 +144,7 @@ public class sequencepuzzle : MonoBehaviour
         {
             acceptingInput = false;
 
-            foreach (PuzzleButton button in buttons)
+            foreach (PuzzleLightButton button in buttons)
                 button.SetInteractable(false);
 
             FindFirstObjectByType<LabLoopManager>()

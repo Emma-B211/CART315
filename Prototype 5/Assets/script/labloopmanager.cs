@@ -118,28 +118,42 @@ public class LabLoopManager : MonoBehaviour
     }
 
     void StartRoom()
+{
+    if (puzzle == null)
     {
-        puzzle.SetDifficulty(currentRoom);
-        puzzle.ResetPuzzle();
-
-        ShowMessage(
-            "Room " + (currentRoom + 1) +
-            ": Complete the laboratory sequence."
-        );
+        Debug.LogError("LabLoopManager: Puzzle reference is missing!", this);
+        return;
     }
+
+    puzzle.SetDifficulty(currentRoom);
+    puzzle.ResetPuzzle();
+
+    ShowMessage(
+        "Room " + (currentRoom + 1) +
+        ": Complete the laboratory sequence."
+    );
+}
 
     void ResetPlayer()
+{
+    if (player == null || startPosition == null)
     {
-        if (characterController != null)
-            characterController.enabled = false;
-
-        player.position = startPosition.position;
-        player.rotation = startPosition.rotation;
-
-        if (characterController != null)
-            characterController.enabled = true;
+        Debug.LogError(
+            "LabLoopManager: Player or Start Position is missing!",
+            this
+        );
+        return;
     }
 
+    if (characterController != null)
+        characterController.enabled = false;
+
+    player.position = startPosition.position;
+    player.rotation = startPosition.rotation;
+
+    if (characterController != null)
+        characterController.enabled = true;
+}
     void ShowMessage(string message)
     {
         if (messageText != null)

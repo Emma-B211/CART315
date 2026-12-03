@@ -3,31 +3,42 @@ using UnityEngine;
 
 public class CursorUI : MonoBehaviour
 {
-    public GameObject reticle;
+    [Header("Reticle Reference")]
+    [SerializeField] private GameObject reticle;
 
-    void Awake()
+    private void Awake()
     {
-        if (reticle != null)
+        if (reticle == null)
         {
-            reticle.SetActive(true);
+            Debug.LogError("CursorUI: Drag PlayerReticle into the Reticle field in the Inspector.", this);
+            return;
         }
-        else
-        {
-            Debug.LogError("Reticle is not assigned!");
-        }
+
+        reticle.SetActive(true);
     }
 
-    void Start()
+    private void Start()
+    {
+        LockCursor();
+    }
+
+    public void ShowReticle(bool show)
+    {
+        if (reticle == null)
+            return;
+
+        reticle.SetActive(show);
+    }
+
+    public void LockCursor()
     {
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
     }
 
-    public void ShowReticle(bool show)
+    public void UnlockCursor()
     {
-        if (reticle != null)
-        {
-            reticle.SetActive(show);
-        }
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
     }
 }
