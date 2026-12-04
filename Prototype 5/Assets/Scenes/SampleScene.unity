@@ -119,6 +119,29 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &106693226 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -8068073526183931155, guid: 3ca70c0da0a9542a69e6e403d8fa5cc8, type: 3}
+  m_PrefabInstance: {fileID: 566719031}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &106693230
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 106693226}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3de48e3e020348ed8e81588e0761303, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoomDoor
+  roomNumber: 2
+  doorBlocker: {fileID: 566719035}
+  passageTrigger: {fileID: 0}
+  closedDoor: {fileID: 0}
+  openDoor: {fileID: 0}
+  manager: {fileID: 244891982}
 --- !u!1 &116919594
 GameObject:
   m_ObjectHideFlags: 0
@@ -129,7 +152,6 @@ GameObject:
   m_Component:
   - component: {fileID: 116919597}
   - component: {fileID: 116919596}
-  - component: {fileID: 116919595}
   m_Layer: 0
   m_Name: SequencePuzzle
   m_TagString: Untagged
@@ -137,25 +159,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &116919595
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 116919594}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 45ab8032ecaa941efac12acc98478cab, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PuzzleLightButton
-  buttonIndex: 0
-  puzzleSequence: {fileID: 0}
-  buttonLight: {fileID: 0}
-  buttonRenderer: {fileID: 0}
-  activeColor: {r: 1, g: 1, b: 1, a: 1}
-  activeIntensity: 4
-  flashDuration: 0.5
 --- !u!114 &116919596
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -168,15 +171,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6cb6e467ff0c74481abe50cf8d4f1b11, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::sequencepuzzle
-  buttons:
-  - {fileID: 1996707975}
-  - {fileID: 296961518}
-  - {fileID: 1238163865}
-  - {fileID: 1996707975}
-  doors:
-  - {fileID: 211371637}
-  startingLength: 2
-  startingSpeed: 0.8
+  roomNumber: 1
+  sequenceLength: 3
+  manager: {fileID: 244891982}
+  greenLight: {fileID: 144451012}
+  blueLight: {fileID: 432682158}
+  purpleLight: {fileID: 796765847}
+  orangeLight: {fileID: 810108500}
+  greenColor: {r: 0.1, g: 1, b: 0.2, a: 1}
+  blueColor: {r: 0.1, g: 0.6, b: 1, a: 1}
+  purpleColor: {r: 0.7, g: 0.1, b: 1, a: 1}
+  orangeColor: {r: 1, g: 0.4, b: 0.05, a: 1}
+  lightDuration: 0.7
+  lightPause: 0.3
+  sequenceStartDelay: 1
+  inactiveGlow: 0.15
+  activeGlow: 3
 --- !u!4 &116919597
 Transform:
   m_ObjectHideFlags: 0
@@ -317,37 +327,16 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 3ca70c0da0a9542a69e6e403d8fa5cc8, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 143140848}
+      addedObject: {fileID: 143140850}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 3ca70c0da0a9542a69e6e403d8fa5cc8, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 143140850}
+      addedObject: {fileID: 143140852}
   m_SourcePrefab: {fileID: 100100000, guid: 3ca70c0da0a9542a69e6e403d8fa5cc8, type: 3}
 --- !u!1 &143140846 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 3ca70c0da0a9542a69e6e403d8fa5cc8, type: 3}
   m_PrefabInstance: {fileID: 143140845}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &143140847 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: -1950733119399844177, guid: 3ca70c0da0a9542a69e6e403d8fa5cc8, type: 3}
-  m_PrefabInstance: {fileID: 143140845}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &143140848
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 143140846}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 18f77a5b170204642acdd07899b9bb03, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PuzzleDoor
-  door: {fileID: 0}
-  openRotation: {x: 0, y: 0, z: 0}
-  openSpeed: 2
-  doorNumber: 4
 --- !u!65 &143140850
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -369,6 +358,29 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2, y: 1, z: 1.5}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &143140852
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 143140846}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3de48e3e020348ed8e81588e0761303, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoomDoor
+  roomNumber: 4
+  doorBlocker: {fileID: 143140850}
+  passageTrigger: {fileID: 0}
+  closedDoor: {fileID: 0}
+  openDoor: {fileID: 0}
+  manager: {fileID: 244891982}
+--- !u!23 &144451012 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 8730303016566787287, guid: 52a83d6cb2f114dbdb5a76530a5736b0, type: 3}
+  m_PrefabInstance: {fileID: 2119178028}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &188679781
 GameObject:
   m_ObjectHideFlags: 0
@@ -481,6 +493,37 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 188679781}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &188769683 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 8fe503c55cb8f47648db84c485d693f2, type: 3}
+  m_PrefabInstance: {fileID: 231202340}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &188769685
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 188769683}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!23 &191776154 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 6317578925029434746, guid: af6edee0e2fa344d3bf92a163b5b29bc, type: 3}
+  m_PrefabInstance: {fileID: 266419260}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &197668476
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -547,9 +590,6 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: e087fb59b5a99480ea2d7b01320e3928, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1529817606}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: e087fb59b5a99480ea2d7b01320e3928, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1529817611}
   m_SourcePrefab: {fileID: 100100000, guid: e087fb59b5a99480ea2d7b01320e3928, type: 3}
 --- !u!1001 &211371635
 PrefabInstance:
@@ -615,32 +655,19 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 3ca70c0da0a9542a69e6e403d8fa5cc8, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 211371637}
+      addedObject: {fileID: 211371639}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 3ca70c0da0a9542a69e6e403d8fa5cc8, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 211371639}
+      addedObject: {fileID: 211371641}
+    - targetCorrespondingSourceObject: {fileID: -8068073526183931155, guid: 3ca70c0da0a9542a69e6e403d8fa5cc8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 843195960}
   m_SourcePrefab: {fileID: 100100000, guid: 3ca70c0da0a9542a69e6e403d8fa5cc8, type: 3}
 --- !u!1 &211371636 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 3ca70c0da0a9542a69e6e403d8fa5cc8, type: 3}
   m_PrefabInstance: {fileID: 211371635}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &211371637
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 211371636}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 18f77a5b170204642acdd07899b9bb03, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PuzzleDoor
-  door: {fileID: 0}
-  openRotation: {x: 0, y: 0, z: 0}
-  openSpeed: 2
-  doorNumber: 1
 --- !u!65 &211371639
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -662,6 +689,24 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2, y: 1, z: 1.5}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &211371641
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 211371636}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3de48e3e020348ed8e81588e0761303, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoomDoor
+  roomNumber: 1
+  doorBlocker: {fileID: 211371639}
+  passageTrigger: {fileID: 0}
+  closedDoor: {fileID: 0}
+  openDoor: {fileID: 0}
+  manager: {fileID: 0}
 --- !u!1 &216729325
 GameObject:
   m_ObjectHideFlags: 0
@@ -829,7 +874,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 8fe503c55cb8f47648db84c485d693f2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 188769685}
   m_SourcePrefab: {fileID: 100100000, guid: 8fe503c55cb8f47648db84c485d693f2, type: 3}
 --- !u!1 &244891981
 GameObject:
@@ -841,7 +889,6 @@ GameObject:
   m_Component:
   - component: {fileID: 244891983}
   - component: {fileID: 244891982}
-  - component: {fileID: 244891984}
   m_Layer: 0
   m_Name: labloopmanager
   m_TagString: Untagged
@@ -862,11 +909,26 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LabLoopManager
   player: {fileID: 1480676635}
-  startPosition: {fileID: 0}
   characterController: {fileID: 1480676634}
-  puzzle: {fileID: 116919596}
+  roomStartPositions:
+  - {fileID: 1834705419}
+  - {fileID: 1711593665}
+  - {fileID: 428086772}
+  - {fileID: 589382367}
+  - {fileID: 1947118210}
+  puzzles:
+  - {fileID: 116919596}
+  - {fileID: 116919596}
+  - {fileID: 116919596}
+  - {fileID: 116919596}
+  - {fileID: 116919596}
+  doors:
+  - {fileID: 211371641}
+  - {fileID: 566719037}
+  - {fileID: 1647436458}
+  - {fileID: 143140852}
+  - {fileID: 2024454981}
   messageText: {fileID: 0}
-  resetDelay: 2
 --- !u!4 &244891983
 Transform:
   m_ObjectHideFlags: 0
@@ -882,22 +944,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &244891984
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 244891981}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 18f77a5b170204642acdd07899b9bb03, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PuzzleDoor
-  door: {fileID: 143140847}
-  openRotation: {x: 0, y: 0, z: 0}
-  openSpeed: 2
-  doorNumber: 1
 --- !u!1 &248130030
 GameObject:
   m_ObjectHideFlags: 0
@@ -1053,7 +1099,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: af6edee0e2fa344d3bf92a163b5b29bc, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -1.215
+      value: -1.44
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: af6edee0e2fa344d3bf92a163b5b29bc, type: 3}
       propertyPath: m_LocalRotation.w
@@ -1093,7 +1139,10 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: af6edee0e2fa344d3bf92a163b5b29bc, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 873005570}
+      addedObject: {fileID: 873005571}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: af6edee0e2fa344d3bf92a163b5b29bc, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 873005572}
   m_SourcePrefab: {fileID: 100100000, guid: af6edee0e2fa344d3bf92a163b5b29bc, type: 3}
 --- !u!1001 &284997600
 PrefabInstance:
@@ -1175,12 +1224,62 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PuzzleLightButton
   buttonIndex: 1
-  puzzleSequence: {fileID: 0}
+  puzzle: {fileID: 0}
   buttonLight: {fileID: 0}
   buttonRenderer: {fileID: 0}
-  activeColor: {r: 1, g: 1, b: 1, a: 1}
+  activeColor:
+    r: 1
+    g: 1
+    b: 1
+    a: 1
   activeIntensity: 4
   flashDuration: 0.5
+  originalColor:
+    r: 0
+    g: 0
+    b: 0
+    a: 0
+  buttonMaterial: {fileID: 0}
+  isInteractable: 1
+  buttonCollider: {fileID: 0}
+--- !u!114 &296961519
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 296961516}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d928ced28fc5a4d2a89aca4e8728275e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PuzzleButton
+  puzzle: {fileID: 116919596}
+  colourIndex: 1
+  buttonRenderer: {fileID: 1019299850}
+  pressedGlow: {r: 0.9152016, g: 0.4764151, b: 1, a: 1}
+  pressDuration: 0.15
+--- !u!65 &296961520
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 296961516}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.5, y: 0.5, z: 0.5}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &330585543
 GameObject:
   m_ObjectHideFlags: 0
@@ -1403,7 +1502,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 01562c469d38547ef860d5fd03f49d07, type: 2}
+  - {fileID: 2100000, guid: fac90945186314d7491fd00bd4451ae4, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1679,6 +1778,11 @@ Transform:
   - {fileID: 1449223060}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &432682158 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 6829333093618665122, guid: 52a83d6cb2f114dbdb5a76530a5736b0, type: 3}
+  m_PrefabInstance: {fileID: 2119178028}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &464576656
 GameObject:
   m_ObjectHideFlags: 0
@@ -1917,7 +2021,7 @@ MonoBehaviour:
   m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
-  m_hasFontAssetChanged: 1
+  m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!222 &471518366
@@ -1988,32 +2092,19 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 3ca70c0da0a9542a69e6e403d8fa5cc8, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 566719033}
+      addedObject: {fileID: 566719035}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 3ca70c0da0a9542a69e6e403d8fa5cc8, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 566719035}
+      addedObject: {fileID: 566719037}
+    - targetCorrespondingSourceObject: {fileID: -8068073526183931155, guid: 3ca70c0da0a9542a69e6e403d8fa5cc8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 106693230}
   m_SourcePrefab: {fileID: 100100000, guid: 3ca70c0da0a9542a69e6e403d8fa5cc8, type: 3}
 --- !u!1 &566719032 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 3ca70c0da0a9542a69e6e403d8fa5cc8, type: 3}
   m_PrefabInstance: {fileID: 566719031}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &566719033
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 566719032}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 18f77a5b170204642acdd07899b9bb03, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PuzzleDoor
-  door: {fileID: 0}
-  openRotation: {x: 0, y: 0, z: 0}
-  openSpeed: 2
-  doorNumber: 2
 --- !u!65 &566719035
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2035,6 +2126,24 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2, y: 1, z: 1.5}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &566719037
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 566719032}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3de48e3e020348ed8e81588e0761303, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoomDoor
+  roomNumber: 2
+  doorBlocker: {fileID: 0}
+  passageTrigger: {fileID: 0}
+  closedDoor: {fileID: 0}
+  openDoor: {fileID: 0}
+  manager: {fileID: 244891982}
 --- !u!1 &589382366
 GameObject:
   m_ObjectHideFlags: 0
@@ -2152,7 +2261,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 01562c469d38547ef860d5fd03f49d07, type: 2}
+  - {fileID: 2100000, guid: fac90945186314d7491fd00bd4451ae4, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2598,6 +2707,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: df616f8f016bb446ba79fe2c061feef8, type: 3}
+--- !u!23 &670776719 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 6317578925029434746, guid: f28e2b2b688b14992812633c33e5a48f, type: 3}
+  m_PrefabInstance: {fileID: 949093609}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &674120088
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2884,17 +2998,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 974460efdf8ff4536909f2873700f4ac, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LetterInteractable
-  playerCamera: {fileID: 0}
-  playerController: {fileID: 0}
-  cursorUI: {fileID: 0}
-  readingPanel: {fileID: 0}
-  interactionPrompt: {fileID: 0}
-  letterContent: {fileID: 0}
-  interactionDistance: 3
-  letterText: "Hello [Test Subject Name Here],\n\nYou've been chosen to partake in
-    this experiment.\n\nBefore you ask why, if you allow us to collect the data of
-    your success, we promise to let you go and reunite with your family.\n\nWe appreciate
-    your cooperation.\n\n                         - Head Scientist."
+  letterCanvas: {fileID: 0}
+  letterText: {fileID: 0}
+  message: 
+  isOpen: 0
 --- !u!114 &753538494
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2984,7 +3091,7 @@ MonoBehaviour:
   m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
-  m_hasFontAssetChanged: 1
+  m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!222 &753538495
@@ -3107,6 +3214,16 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 775226973}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!23 &796765847 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 8100320773420232829, guid: 52a83d6cb2f114dbdb5a76530a5736b0, type: 3}
+  m_PrefabInstance: {fileID: 2119178028}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &810108500 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 6317578925029434746, guid: 52a83d6cb2f114dbdb5a76530a5736b0, type: 3}
+  m_PrefabInstance: {fileID: 2119178028}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &824162749
 GameObject:
   m_ObjectHideFlags: 0
@@ -3380,6 +3497,29 @@ Transform:
   m_Children: []
   m_Father: {fileID: 589382367}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &843195956 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -8068073526183931155, guid: 3ca70c0da0a9542a69e6e403d8fa5cc8, type: 3}
+  m_PrefabInstance: {fileID: 211371635}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &843195960
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 843195956}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3de48e3e020348ed8e81588e0761303, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoomDoor
+  roomNumber: 1
+  doorBlocker: {fileID: 211371639}
+  passageTrigger: {fileID: 0}
+  closedDoor: {fileID: 0}
+  openDoor: {fileID: 0}
+  manager: {fileID: 244891982}
 --- !u!1001 &845338720
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3437,8 +3577,8 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 1656500101664370645, guid: 92efd63b18b726040a8e16e8643afde0, type: 3}
-      insertIndex: 8
-      addedObject: {fileID: 1480676636}
+      insertIndex: 2
+      addedObject: {fileID: 1480676643}
   m_SourcePrefab: {fileID: 100100000, guid: 92efd63b18b726040a8e16e8643afde0, type: 3}
 --- !u!1 &873005568 stripped
 GameObject:
@@ -3450,7 +3590,7 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: af6edee0e2fa344d3bf92a163b5b29bc, type: 3}
   m_PrefabInstance: {fileID: 266419260}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &873005570
+--- !u!114 &873005571
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -3459,16 +3599,35 @@ MonoBehaviour:
   m_GameObject: {fileID: 873005568}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 45ab8032ecaa941efac12acc98478cab, type: 3}
+  m_Script: {fileID: 11500000, guid: d928ced28fc5a4d2a89aca4e8728275e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PuzzleLightButton
-  buttonIndex: 3
-  puzzleSequence: {fileID: 0}
-  buttonLight: {fileID: 0}
-  buttonRenderer: {fileID: 0}
-  activeColor: {r: 1, g: 1, b: 1, a: 1}
-  activeIntensity: 4
-  flashDuration: 0.5
+  m_EditorClassIdentifier: Assembly-CSharp::PuzzleButton
+  puzzle: {fileID: 116919596}
+  colourIndex: 3
+  buttonRenderer: {fileID: 191776154}
+  pressedGlow: {r: 0.64549446, g: 1, b: 0.6084906, a: 1}
+  pressDuration: 0.15
+--- !u!65 &873005572
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 873005568}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.5, y: 0.5, z: 0.5}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &907770895
 GameObject:
   m_ObjectHideFlags: 0
@@ -3668,7 +3827,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: f28e2b2b688b14992812633c33e5a48f, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -2.48
+      value: -2.52
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f28e2b2b688b14992812633c33e5a48f, type: 3}
       propertyPath: m_LocalPosition.y
@@ -3717,6 +3876,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: f28e2b2b688b14992812633c33e5a48f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1996707975}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: f28e2b2b688b14992812633c33e5a48f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1996707976}
   m_SourcePrefab: {fileID: 100100000, guid: f28e2b2b688b14992812633c33e5a48f, type: 3}
 --- !u!1 &967453043
 GameObject:
@@ -4112,12 +4274,17 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &1019299850 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 6317578925029434746, guid: a80871e9fc3a246308b9b22d6277ee76, type: 3}
+  m_PrefabInstance: {fileID: 1456333904}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1063112212 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 52a83d6cb2f114dbdb5a76530a5736b0, type: 3}
   m_PrefabInstance: {fileID: 2119178028}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1063112214
+--- !u!114 &1063112216
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -4126,13 +4293,25 @@ MonoBehaviour:
   m_GameObject: {fileID: 1063112212}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 891459819889e4d5cbecba852848bed8, type: 3}
+  m_Script: {fileID: 11500000, guid: 6cb6e467ff0c74481abe50cf8d4f1b11, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PuzzleLightPanel
-  panelLight: {fileID: 0}
-  panelRenderer: {fileID: 0}
-  activeColor: {r: 1, g: 1, b: 1, a: 1}
-  activeIntensity: 4
+  m_EditorClassIdentifier: Assembly-CSharp::sequencepuzzle
+  roomNumber: 1
+  sequenceLength: 3
+  manager: {fileID: 244891982}
+  greenLight: {fileID: 144451012}
+  blueLight: {fileID: 432682158}
+  purpleLight: {fileID: 796765847}
+  orangeLight: {fileID: 810108500}
+  greenColor: {r: 0.1, g: 1, b: 0.2, a: 1}
+  blueColor: {r: 0.1, g: 0.6, b: 1, a: 1}
+  purpleColor: {r: 0.7, g: 0.1, b: 1, a: 1}
+  orangeColor: {r: 1, g: 0.4, b: 0.05, a: 1}
+  lightDuration: 0.7
+  lightPause: 0.3
+  sequenceStartDelay: 1
+  inactiveGlow: 0.15
+  activeGlow: 3
 --- !u!1 &1075851404
 GameObject:
   m_ObjectHideFlags: 0
@@ -5343,12 +5522,62 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PuzzleLightButton
   buttonIndex: 2
-  puzzleSequence: {fileID: 0}
+  puzzle: {fileID: 0}
   buttonLight: {fileID: 0}
   buttonRenderer: {fileID: 0}
-  activeColor: {r: 1, g: 1, b: 1, a: 1}
+  activeColor:
+    r: 1
+    g: 1
+    b: 1
+    a: 1
   activeIntensity: 4
   flashDuration: 0.5
+  originalColor:
+    r: 0
+    g: 0
+    b: 0
+    a: 0
+  buttonMaterial: {fileID: 0}
+  isInteractable: 1
+  buttonCollider: {fileID: 0}
+--- !u!114 &1238163866
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1238163863}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d928ced28fc5a4d2a89aca4e8728275e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PuzzleButton
+  puzzle: {fileID: 116919596}
+  colourIndex: 2
+  buttonRenderer: {fileID: 1759991347}
+  pressedGlow: {r: 0.5707547, g: 0.978159, b: 1, a: 1}
+  pressDuration: 0.15
+--- !u!65 &1238163867
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1238163863}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.5, y: 0.5, z: 0.5}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &1376575250
 GameObject:
   m_ObjectHideFlags: 0
@@ -5471,7 +5700,7 @@ MonoBehaviour:
   m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
-  m_hasFontAssetChanged: 1
+  m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!222 &1376575252
@@ -5501,6 +5730,37 @@ RectTransform:
   m_AnchoredPosition: {x: 0.010498047, y: -0.026916504}
   m_SizeDelta: {x: 520, y: 500}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &1409389299
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1409389301}
+  m_Layer: 0
+  m_Name: LightPanelController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1409389301
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1409389299}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 5.03886, y: 0.89853, z: -2.37522}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1424966782
 GameObject:
   m_ObjectHideFlags: 0
@@ -5958,7 +6218,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a80871e9fc3a246308b9b22d6277ee76, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -0.39
+      value: -0.37
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a80871e9fc3a246308b9b22d6277ee76, type: 3}
       propertyPath: m_LocalRotation.w
@@ -5999,23 +6259,18 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: a80871e9fc3a246308b9b22d6277ee76, type: 3}
       insertIndex: -1
       addedObject: {fileID: 296961518}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: a80871e9fc3a246308b9b22d6277ee76, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 296961519}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: a80871e9fc3a246308b9b22d6277ee76, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 296961520}
   m_SourcePrefab: {fileID: 100100000, guid: a80871e9fc3a246308b9b22d6277ee76, type: 3}
 --- !u!1 &1480676626 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1656500101664370645, guid: 92efd63b18b726040a8e16e8643afde0, type: 3}
   m_PrefabInstance: {fileID: 845338720}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1480676633 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 5309667239617855623, guid: 92efd63b18b726040a8e16e8643afde0, type: 3}
-  m_PrefabInstance: {fileID: 845338720}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1480676626}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 779d3a335c426fb429b3f27047e6cd06, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Cart315.FirstPerson::Cart315.FirstPerson.FPInputManager
 --- !u!143 &1480676634 stripped
 CharacterController:
   m_CorrespondingSourceObject: {fileID: 7107846153138445100, guid: 92efd63b18b726040a8e16e8643afde0, type: 3}
@@ -6026,7 +6281,7 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1372339210156492926, guid: 92efd63b18b726040a8e16e8643afde0, type: 3}
   m_PrefabInstance: {fileID: 845338720}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1480676636
+--- !u!114 &1480676643
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -6035,10 +6290,14 @@ MonoBehaviour:
   m_GameObject: {fileID: 1480676626}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 31f4fe6749e7f40b1a3bfa27decd0402, type: 3}
+  m_Script: {fileID: 11500000, guid: c234440b0ac294b15b55f7e0e0fcf767, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CursorUI
-  reticle: {fileID: 1928438337}
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerButtonInteraction
+  playerCamera: {fileID: 1768900007}
+  interactionDistance: 3
+  interactionLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!1001 &1503173424
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6498,38 +6757,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 974460efdf8ff4536909f2873700f4ac, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LetterInteractable
-  playerCamera: {fileID: 1768900007}
-  playerController: {fileID: 1480676633}
-  cursorUI: {fileID: 1928438341}
-  readingPanel: {fileID: 944096912}
-  interactionPrompt: {fileID: 248130031}
-  letterContent: {fileID: 1376575251}
-  interactionDistance: 3
-  letterText: " \"Hello [Test Subject Name Here],\n You've been chosen to partake
-    in this experiment.\n Before you ask why, if you allow us to collect the data
-    of your success, we promise to let you go and reunite with your family.\n We
-    appreciate your cooperation.\n        -Head Scientist.\""
---- !u!65 &1529817611
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1529817605}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 0.019999998, y: 0.020000001, z: 0.00010037682}
-  m_Center: {x: 0, y: 0, z: 0}
+  letterCanvas: {fileID: 1376575250}
+  letterText: {fileID: 1376575251}
+  message: 
+  isOpen: 0
 --- !u!1 &1578247951
 GameObject:
   m_ObjectHideFlags: 0
@@ -6819,32 +7050,16 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 3ca70c0da0a9542a69e6e403d8fa5cc8, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1647436454}
+      addedObject: {fileID: 1647436456}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 3ca70c0da0a9542a69e6e403d8fa5cc8, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1647436456}
+      addedObject: {fileID: 1647436458}
   m_SourcePrefab: {fileID: 100100000, guid: 3ca70c0da0a9542a69e6e403d8fa5cc8, type: 3}
 --- !u!1 &1647436453 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 3ca70c0da0a9542a69e6e403d8fa5cc8, type: 3}
   m_PrefabInstance: {fileID: 1647436452}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1647436454
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1647436453}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 18f77a5b170204642acdd07899b9bb03, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PuzzleDoor
-  door: {fileID: 0}
-  openRotation: {x: 0, y: 0, z: 0}
-  openSpeed: 2
-  doorNumber: 3
 --- !u!65 &1647436456
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -6866,6 +7081,24 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2, y: 1, z: 1.5}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &1647436458
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1647436453}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3de48e3e020348ed8e81588e0761303, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoomDoor
+  roomNumber: 3
+  doorBlocker: {fileID: 1647436456}
+  passageTrigger: {fileID: 0}
+  closedDoor: {fileID: 0}
+  openDoor: {fileID: 0}
+  manager: {fileID: 244891982}
 --- !u!1 &1702591973
 GameObject:
   m_ObjectHideFlags: 0
@@ -7193,6 +7426,11 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1711593665}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &1759991347 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 6317578925029434746, guid: 432de3a495567432899d1782eba3eb97, type: 3}
+  m_PrefabInstance: {fileID: 1861539073}
+  m_PrefabAsset: {fileID: 0}
 --- !u!20 &1768900007 stripped
 Camera:
   m_CorrespondingSourceObject: {fileID: 9200688862863631350, guid: 92efd63b18b726040a8e16e8643afde0, type: 3}
@@ -7641,6 +7879,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 432de3a495567432899d1782eba3eb97, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1238163865}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 432de3a495567432899d1782eba3eb97, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1238163866}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 432de3a495567432899d1782eba3eb97, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1238163867}
   m_SourcePrefab: {fileID: 100100000, guid: 432de3a495567432899d1782eba3eb97, type: 3}
 --- !u!1 &1871520081
 GameObject:
@@ -8308,7 +8552,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1946925603}
-  - component: {fileID: 1946925602}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -8316,21 +8559,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1946925602
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1946925601}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2f224b54fa94f49cdaf176be6ef0e9c4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RoomProgression
-  puzzle: {fileID: 2018952199}
-  currentRoom: 0
-  totalRooms: 5
 --- !u!4 &1946925603
 Transform:
   m_ObjectHideFlags: 0
@@ -8402,16 +8630,35 @@ MonoBehaviour:
   m_GameObject: {fileID: 1996707973}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 45ab8032ecaa941efac12acc98478cab, type: 3}
+  m_Script: {fileID: 11500000, guid: d928ced28fc5a4d2a89aca4e8728275e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PuzzleLightButton
-  buttonIndex: 0
-  puzzleSequence: {fileID: 0}
-  buttonLight: {fileID: 0}
-  buttonRenderer: {fileID: 0}
-  activeColor: {r: 1, g: 1, b: 1, a: 1}
-  activeIntensity: 4
-  flashDuration: 0.5
+  m_EditorClassIdentifier: Assembly-CSharp::PuzzleButton
+  puzzle: {fileID: 116919596}
+  colourIndex: 0
+  buttonRenderer: {fileID: 670776719}
+  pressedGlow: {r: 1, g: 0.5087113, b: 0.10849059, a: 1}
+  pressDuration: 0.15
+--- !u!65 &1996707976
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1996707973}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.5, y: 0.5, z: 0.5}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &2018952198
 GameObject:
   m_ObjectHideFlags: 0
@@ -8441,10 +8688,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6cb6e467ff0c74481abe50cf8d4f1b11, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::sequencepuzzle
-  buttons: []
-  doors: []
-  startingLength: 2
-  startingSpeed: 0.8
+  roomNumber: 1
+  sequenceLength: 3
+  manager: {fileID: 244891982}
+  greenLight: {fileID: 144451012}
+  blueLight: {fileID: 432682158}
+  purpleLight: {fileID: 796765847}
+  orangeLight: {fileID: 810108500}
+  greenColor: {r: 0.1, g: 1, b: 0.2, a: 1}
+  blueColor: {r: 0.1, g: 0.6, b: 1, a: 1}
+  purpleColor: {r: 0.7, g: 0.1, b: 1, a: 1}
+  orangeColor: {r: 1, g: 0.4, b: 0.05, a: 1}
+  lightDuration: 0.7
+  lightPause: 0.3
+  sequenceStartDelay: 1
+  inactiveGlow: 0.15
+  activeGlow: 3
 --- !u!4 &2018952200
 Transform:
   m_ObjectHideFlags: 0
@@ -8524,32 +8783,16 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 3ca70c0da0a9542a69e6e403d8fa5cc8, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 2024454977}
+      addedObject: {fileID: 2024454979}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 3ca70c0da0a9542a69e6e403d8fa5cc8, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 2024454979}
+      addedObject: {fileID: 2024454981}
   m_SourcePrefab: {fileID: 100100000, guid: 3ca70c0da0a9542a69e6e403d8fa5cc8, type: 3}
 --- !u!1 &2024454976 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 3ca70c0da0a9542a69e6e403d8fa5cc8, type: 3}
   m_PrefabInstance: {fileID: 2024454975}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &2024454977
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2024454976}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 18f77a5b170204642acdd07899b9bb03, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PuzzleDoor
-  door: {fileID: 0}
-  openRotation: {x: 0, y: 0, z: 0}
-  openSpeed: 2
-  doorNumber: 5
 --- !u!65 &2024454979
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -8571,6 +8814,24 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2, y: 1, z: 1.5}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &2024454981
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2024454976}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3de48e3e020348ed8e81588e0761303, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoomDoor
+  roomNumber: 5
+  doorBlocker: {fileID: 2024454979}
+  passageTrigger: {fileID: 0}
+  closedDoor: {fileID: 0}
+  openDoor: {fileID: 0}
+  manager: {fileID: 244891982}
 --- !u!1001 &2119178028
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -8619,10 +8880,42 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -3215555783603854218, guid: 52a83d6cb2f114dbdb5a76530a5736b0, type: 3}
+      propertyPath: m_Name
+      value: lightbluelight
+      objectReference: {fileID: 0}
+    - target: {fileID: -1018664272722485354, guid: 52a83d6cb2f114dbdb5a76530a5736b0, type: 3}
+      propertyPath: m_Name
+      value: orangelight
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 52a83d6cb2f114dbdb5a76530a5736b0, type: 3}
       propertyPath: m_Name
       value: lightpanel
       objectReference: {fileID: 0}
+    - target: {fileID: 4424396828587804706, guid: 52a83d6cb2f114dbdb5a76530a5736b0, type: 3}
+      propertyPath: m_Name
+      value: purplelight
+      objectReference: {fileID: 0}
+    - target: {fileID: 5914173764048766335, guid: 52a83d6cb2f114dbdb5a76530a5736b0, type: 3}
+      propertyPath: m_Name
+      value: greenlight
+      objectReference: {fileID: 0}
+    - target: {fileID: 6317578925029434746, guid: 52a83d6cb2f114dbdb5a76530a5736b0, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 68c8d477e764e476295023cb36fba1f3, type: 2}
+    - target: {fileID: 6829333093618665122, guid: 52a83d6cb2f114dbdb5a76530a5736b0, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 32d95f4a7875b46588d671c84d30eeab, type: 2}
+    - target: {fileID: 8100320773420232829, guid: 52a83d6cb2f114dbdb5a76530a5736b0, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4b901dffe49d847a3a5788ca3e33ddd5, type: 2}
+    - target: {fileID: 8730303016566787287, guid: 52a83d6cb2f114dbdb5a76530a5736b0, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 77d5ffbb7faf9422588e51e73e178b0d, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects:
     - {fileID: 65702495048144492, guid: 52a83d6cb2f114dbdb5a76530a5736b0, type: 3}
@@ -8631,7 +8924,7 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 52a83d6cb2f114dbdb5a76530a5736b0, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1063112214}
+      addedObject: {fileID: 1063112216}
   m_SourcePrefab: {fileID: 100100000, guid: 52a83d6cb2f114dbdb5a76530a5736b0, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
@@ -8677,3 +8970,4 @@ SceneRoots:
   - {fileID: 2018952200}
   - {fileID: 231202340}
   - {fileID: 1946925603}
+  - {fileID: 1409389301}
