@@ -4,6 +4,8 @@ using System.Collections;
 
 public class PuzzleButton : MonoBehaviour
 {
+    public LabLoopManager manager;
+
     [Header("Puzzle Reference")]
     public sequencepuzzle puzzle;
 

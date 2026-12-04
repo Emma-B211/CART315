@@ -8,59 +8,80 @@ public class sequencepuzzle : MonoBehaviour
     [Header("Room Settings")]
     public int roomNumber = 1;
     public int sequenceLength = 3;
+
+    [Header("Puzzle Manager")]
     public LabLoopManager manager;
 
-    [Header("Light Panel")]
-    public LightPanelAnimator lightPanelAnimator;
+    [Header("Individual Lights")]
+    public Renderer orangeLight;
+    public Renderer purpleLight;
+    public Renderer blueLight;
+    public Renderer greenLight;
 
-    [Header("Sequence Timing")]
+    [Header("Light Colours")]
+    public Color orangeColor = new Color(1f, 0.35f, 0.05f);
+    public Color purpleColor = new Color(0.6f, 0.1f, 1f);
+    public Color blueColor = new Color(0.1f, 0.5f, 1f);
+    public Color greenColor = new Color(0.1f, 1f, 0.2f);
+
+    [Header("Light Timing")]
     public float lightOnDuration = 0.7f;
     public float pauseBetweenLights = 0.3f;
     public float pauseBeforePlayerInput = 0.5f;
+    public float emissionStrength = 3f;
 
-    private List<int> correctSequence = new List<int>();
+    private Renderer[] lights;
+    private Color[] lightColors;
+
+    private List<int> sequence = new List<int>();
+
     private int playerProgress = 0;
-
-    private bool puzzleStarted = false;
-    private bool playingSequence = false;
     private bool acceptingInput = false;
-    private bool completed = false;
+    private bool solved = false;
 
     private Coroutine sequenceCoroutine;
 
+    private void Awake()
+    {
+        lights = new Renderer[]
+        {
+            orangeLight,
+            purpleLight,
+            blueLight,
+            greenLight
+        };
+
+        lightColors = new Color[]
+        {
+            orangeColor,
+            purpleColor,
+            blueColor,
+            greenColor
+        };
+
+        TurnAllLightsOff();
+    }
+
     public void GenerateSequence()
     {
-        correctSequence.Clear();
+        sequence.Clear();
+
+        playerProgress = 0;
+        acceptingInput = false;
+        solved = false;
 
         for (int i = 0; i < sequenceLength; i++)
         {
-            correctSequence.Add(Random.Range(0, 4));
+            sequence.Add(Random.Range(0, 4));
         }
 
-        playerProgress = 0;
-        completed = false;
-        puzzleStarted = false;
-        acceptingInput = false;
-        playingSequence = false;
-
-        if (lightPanelAnimator != null)
-            lightPanelAnimator.TurnAllOff();
+        TurnAllLightsOff();
 
         Debug.Log("Room " + roomNumber + " generated a new sequence.");
     }
 
     public void StartPuzzle()
     {
-        if (completed || playingSequence)
-            return;
-
-        if (correctSequence.Count == 0)
-            GenerateSequence();
-
-        puzzleStarted = true;
-        acceptingInput = false;
-        playerProgress = 0;
-
         if (sequenceCoroutine != null)
             StopCoroutine(sequenceCoroutine);
 
@@ -69,102 +90,99 @@ public class sequencepuzzle : MonoBehaviour
 
     private IEnumerator PlaySequence()
     {
-        playingSequence = true;
         acceptingInput = false;
+        playerProgress = 0;
 
-        if (lightPanelAnimator == null)
-        {
-            Debug.LogError("Room " + roomNumber +
-                           ": LightPanelAnimator is not assigned!");
-            playingSequence = false;
-            yield break;
-        }
-
-        lightPanelAnimator.TurnAllOff();
+        TurnAllLightsOff();
 
         yield return new WaitForSeconds(pauseBeforePlayerInput);
 
-        foreach (int lightIndex in correctSequence)
+        foreach (int colourIndex in sequence)
         {
-            lightPanelAnimator.ShowPuzzleLight(lightIndex, true);
+            SetLight(colourIndex, true);
 
             yield return new WaitForSeconds(lightOnDuration);
 
-            lightPanelAnimator.ShowPuzzleLight(lightIndex, false);
+            SetLight(colourIndex, false);
 
             yield return new WaitForSeconds(pauseBetweenLights);
         }
 
-        lightPanelAnimator.TurnAllOff();
+        yield return new WaitForSeconds(pauseBeforePlayerInput);
 
-        playingSequence = false;
         acceptingInput = true;
-        playerProgress = 0;
 
-        Debug.Log("Room " + roomNumber + ": Player can now enter the sequence.");
+        Debug.Log("Room " + roomNumber + ": Enter the sequence!");
     }
 
     public void ButtonPressed(int colourIndex)
     {
-        if (!puzzleStarted || !acceptingInput || completed)
+        if (!acceptingInput || solved)
             return;
 
-        if (colourIndex < 0 || colourIndex > 3)
+        if (colourIndex < 0 || colourIndex >= 4)
             return;
 
-        if (playerProgress >= correctSequence.Count)
-            return;
-
-        int expectedColour = correctSequence[playerProgress];
-
-        Debug.Log("Room " + roomNumber +
-                  ": Expected " + expectedColour +
-                  ", pressed " + colourIndex);
-
-        if (colourIndex == expectedColour)
+        if (sequence[playerProgress] == colourIndex)
         {
             playerProgress++;
 
-            if (playerProgress >= correctSequence.Count)
-                PuzzleCompleted();
+            if (playerProgress >= sequence.Count)
+            {
+                solved = true;
+                acceptingInput = false;
+
+                Debug.Log("Room " + roomNumber + " solved!");
+
+                if (manager != null)
+                    manager.PuzzleSolved(roomNumber);
+            }
         }
         else
         {
-            PuzzleFailed();
+            acceptingInput = false;
+
+            Debug.Log("Incorrect sequence in Room " + roomNumber);
+
+            if (manager != null)
+                manager.PuzzleFailed();
         }
     }
 
-    private void PuzzleCompleted()
+    private void SetLight(int index, bool turnOn)
     {
-        completed = true;
-        acceptingInput = false;
-        puzzleStarted = false;
+        if (index < 0 || index >= lights.Length)
+            return;
 
-        if (lightPanelAnimator != null)
-            lightPanelAnimator.TurnAllOff();
+        if (lights[index] == null)
+            return;
 
-        Debug.Log("Room " + roomNumber + " puzzle completed!");
+        Material material = lights[index].material;
 
-        if (manager != null)
-            manager.PuzzleSolved(roomNumber);
+        if (!material.HasProperty("_EmissionColor"))
+            return;
+
+        if (turnOn)
+        {
+            material.EnableKeyword("_EMISSION");
+
+            material.SetColor(
+                "_EmissionColor",
+                lightColors[index] * emissionStrength
+            );
+        }
         else
-            Debug.LogError("Room " + roomNumber + ": LabLoopManager is missing!");
+        {
+            material.SetColor("_EmissionColor", Color.black);
+        }
     }
 
-    private void PuzzleFailed()
+    private void TurnAllLightsOff()
     {
-        acceptingInput = false;
-        puzzleStarted = false;
-
-        if (lightPanelAnimator != null)
-            lightPanelAnimator.TurnAllOff();
-
-        Debug.Log("Room " + roomNumber + ": Incorrect sequence!");
-
-        if (manager != null)
-            manager.PuzzleFailed();
-        else
-            Debug.LogError("Room " + roomNumber + ": LabLoopManager is missing!");
+        for (int i = 0; i < 4; i++)
+        {
+            SetLight(i, false);
+        }
     }
 
     public void ResetPuzzle()
@@ -175,20 +193,12 @@ public class sequencepuzzle : MonoBehaviour
             sequenceCoroutine = null;
         }
 
-        correctSequence.Clear();
+        sequence.Clear();
 
         playerProgress = 0;
-        puzzleStarted = false;
-        playingSequence = false;
         acceptingInput = false;
-        completed = false;
+        solved = false;
 
-        if (lightPanelAnimator != null)
-            lightPanelAnimator.TurnAllOff();
-    }
-
-    public bool IsCompleted()
-    {
-        return completed;
+        TurnAllLightsOff();
     }
 }

@@ -4,20 +4,18 @@ using TMPro;
 
 public class LabLoopManager : MonoBehaviour
 {
-    private const int TOTAL_ROOMS = 4;
-
     [Header("Player")]
     public Transform player;
     public CharacterController characterController;
 
     [Header("Room Start Positions")]
-    public Transform[] roomStartPositions = new Transform[TOTAL_ROOMS];
+    public Transform[] roomStartPositions = new Transform[4];
 
-    [Header("Room Puzzles")]
-    public sequencepuzzle[] puzzles = new sequencepuzzle[TOTAL_ROOMS];
+    [Header("Puzzles")]
+    public sequencepuzzle[] puzzles = new sequencepuzzle[4];
 
-    [Header("Room Doors")]
-    public RoomDoor[] doors = new RoomDoor[TOTAL_ROOMS];
+    [Header("Doors")]
+    public RoomDoor[] doors = new RoomDoor[4];
 
     [Header("UI")]
     public TMP_Text messageText;
@@ -31,7 +29,7 @@ public class LabLoopManager : MonoBehaviour
         if (!ValidateSetup())
             return;
 
-        for (int i = 0; i < TOTAL_ROOMS; i++)
+        for (int i = 0; i < 4; i++)
         {
             puzzles[i].manager = this;
             puzzles[i].roomNumber = i + 1;
@@ -42,7 +40,6 @@ public class LabLoopManager : MonoBehaviour
 
             doors[i].LockDoor();
 
-            puzzles[i].ResetPuzzle();
             puzzles[i].GenerateSequence();
         }
 
@@ -56,64 +53,38 @@ public class LabLoopManager : MonoBehaviour
 
     private bool ValidateSetup()
     {
-        if (player == null)
+        if (player == null || characterController == null)
         {
-            Debug.LogError("LabLoopManager: Player is not assigned!");
+            Debug.LogError("LabLoopManager: Player or Character Controller is missing!");
             return false;
         }
 
-        if (characterController == null)
+        if (roomStartPositions == null || roomStartPositions.Length != 4)
         {
-            Debug.LogError("LabLoopManager: Character Controller is not assigned!");
+            Debug.LogError("Room Start Positions must have exactly 4 elements.");
             return false;
         }
 
-        if (roomStartPositions == null ||
-            roomStartPositions.Length != TOTAL_ROOMS)
+        if (puzzles == null || puzzles.Length != 4)
         {
-            Debug.LogError("LabLoopManager: Room Start Positions must have exactly 4 elements.");
+            Debug.LogError("Puzzles array must have exactly 4 elements.");
             return false;
         }
 
-        if (puzzles == null || puzzles.Length != TOTAL_ROOMS)
+        if (doors == null || doors.Length != 4)
         {
-            Debug.LogError("LabLoopManager: Puzzles array must have exactly 4 elements.");
+            Debug.LogError("Doors array must have exactly 4 elements.");
             return false;
         }
 
-        if (doors == null || doors.Length != TOTAL_ROOMS)
+        for (int i = 0; i < 4; i++)
         {
-            Debug.LogError("LabLoopManager: Doors array must have exactly 4 elements.");
-            return false;
-        }
-
-        for (int i = 0; i < TOTAL_ROOMS; i++)
-        {
-            if (roomStartPositions[i] == null)
+            if (roomStartPositions[i] == null ||
+                puzzles[i] == null ||
+                doors[i] == null)
             {
                 Debug.LogError("LabLoopManager: Room " + (i + 1) +
-                               " start position is missing!");
-                return false;
-            }
-
-            if (puzzles[i] == null)
-            {
-                Debug.LogError("LabLoopManager: Room " + (i + 1) +
-                               " puzzle is missing!");
-                return false;
-            }
-
-            if (doors[i] == null)
-            {
-                Debug.LogError("LabLoopManager: Room " + (i + 1) +
-                               " door is missing!");
-                return false;
-            }
-
-            if (puzzles[i].lightPanelAnimator == null)
-            {
-                Debug.LogError("LabLoopManager: Room " + (i + 1) +
-                               " LightPanelAnimator is missing!");
+                               " has a missing assignment.");
                 return false;
             }
         }
@@ -126,15 +97,10 @@ public class LabLoopManager : MonoBehaviour
         if (resetting || roomNumber != currentRoom)
             return;
 
-        int index = roomNumber - 1;
-
-        if (index < 0 || index >= TOTAL_ROOMS)
-            return;
-
-        doors[index].UnlockDoor();
+        doors[roomNumber - 1].UnlockDoor();
 
         UpdateMessage("Room " + roomNumber +
-                      " completed! Proceed through the open door.");
+                      " completed! Proceed through the door.");
     }
 
     public void PuzzleFailed()
@@ -153,21 +119,12 @@ public class LabLoopManager : MonoBehaviour
         if (completedRoom != currentRoom)
             return;
 
-        int index = completedRoom - 1;
-
-        if (index < 0 || index >= TOTAL_ROOMS)
+        if (!doors[completedRoom - 1].IsUnlocked())
             return;
-
-        if (!doors[index].IsUnlocked())
-        {
-            UpdateMessage("Complete the puzzle before leaving this room.");
-            return;
-        }
 
         changingRoom = true;
 
-        // Completing Room 4 finishes the experiment.
-        if (currentRoom == TOTAL_ROOMS)
+        if (currentRoom == 4)
         {
             ResetExperiment(true);
             changingRoom = false;
@@ -177,7 +134,6 @@ public class LabLoopManager : MonoBehaviour
         currentRoom++;
 
         MovePlayerToRoom(currentRoom);
-
         puzzles[currentRoom - 1].StartPuzzle();
 
         UpdateMessage("Room " + currentRoom +
@@ -192,33 +148,27 @@ public class LabLoopManager : MonoBehaviour
             return;
 
         resetting = true;
-
         currentRoom = 1;
 
-        // Lock all doors and generate new sequences.
-        for (int i = 0; i < TOTAL_ROOMS; i++)
+        for (int i = 0; i < 4; i++)
         {
             doors[i].LockDoor();
-
             puzzles[i].ResetPuzzle();
             puzzles[i].GenerateSequence();
         }
 
-        // Return the player to Room 1.
         MovePlayerToRoom(1);
-
-        // Start the first puzzle again.
         puzzles[0].StartPuzzle();
 
         if (playerWon)
         {
-            UpdateMessage("Congratulations! You completed all 4 rooms. A new experiment begins!");
-            Debug.Log("PLAYER WON! All four rooms completed.");
+            UpdateMessage("You won! A new experiment is beginning.");
+            Debug.Log("Player completed all four rooms!");
         }
         else
         {
-            UpdateMessage("Incorrect sequence! Experiment restarting at Room 1.");
-            Debug.Log("Experiment failed. Returning to Room 1.");
+            UpdateMessage("Incorrect sequence! Returning to Room 1.");
+            Debug.Log("Experiment failed. Restarting.");
         }
 
         resetting = false;
@@ -228,19 +178,12 @@ public class LabLoopManager : MonoBehaviour
     {
         int index = roomNumber - 1;
 
-        if (index < 0 || index >= TOTAL_ROOMS)
-        {
-            Debug.LogError("LabLoopManager: Invalid room number " + roomNumber);
+        if (index < 0 || index >= 4)
             return;
-        }
 
         characterController.enabled = false;
-
         player.position = roomStartPositions[index].position;
-
         characterController.enabled = true;
-
-        Debug.Log("Player moved to Room " + roomNumber);
     }
 
     private void UpdateMessage(string message)
