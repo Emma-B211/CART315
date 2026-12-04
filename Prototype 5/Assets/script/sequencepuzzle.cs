@@ -43,6 +43,15 @@ public class sequencepuzzle : MonoBehaviour
 
     private void Awake()
     {
+        Debug.Log(
+    "PUZZLE INSTANCE: " + gameObject.name +
+    " | ID: " + GetInstanceID() +
+    " | Orange: " + (orangeLight != null) +
+    " | Purple: " + (purpleLight != null) +
+    " | Blue: " + (blueLight != null) +
+    " | Green: " + (greenLight != null)
+);
+
         lights = new Renderer[]
         {
             orangeLight,
@@ -58,6 +67,19 @@ public class sequencepuzzle : MonoBehaviour
             blueColor,
             greenColor
         };
+
+       for (int i = 0; i < lights.Length; i++)
+{
+    if (lights[i] == null)
+    {
+        Debug.LogWarning(
+            "Missing light on Object: " + gameObject.name +
+            " | Room: " + roomNumber +
+            " | Light Index: " + i +
+            " | Instance ID: " + GetInstanceID()
+        );
+    }
+}
 
         TurnAllLightsOff();
     }
@@ -77,13 +99,36 @@ public class sequencepuzzle : MonoBehaviour
 
         TurnAllLightsOff();
 
-        Debug.Log("Room " + roomNumber + " generated a new sequence.");
+        Debug.Log(
+            "Room " + roomNumber +
+            " generated a sequence of " + sequenceLength + " lights."
+        );
     }
 
     public void StartPuzzle()
     {
+        Debug.Log("Starting light sequence for Room " + roomNumber);
+
         if (sequenceCoroutine != null)
+        {
             StopCoroutine(sequenceCoroutine);
+            sequenceCoroutine = null;
+        }
+
+        if (sequence.Count == 0)
+        {
+            Debug.LogError(
+                "Room " + roomNumber +
+                " has no generated sequence!"
+            );
+            return;
+        }
+
+        solved = false;
+        acceptingInput = false;
+        playerProgress = 0;
+
+        TurnAllLightsOff();
 
         sequenceCoroutine = StartCoroutine(PlaySequence());
     }
@@ -92,8 +137,6 @@ public class sequencepuzzle : MonoBehaviour
     {
         acceptingInput = false;
         playerProgress = 0;
-
-        TurnAllLightsOff();
 
         yield return new WaitForSeconds(pauseBeforePlayerInput);
 
@@ -111,8 +154,12 @@ public class sequencepuzzle : MonoBehaviour
         yield return new WaitForSeconds(pauseBeforePlayerInput);
 
         acceptingInput = true;
+        sequenceCoroutine = null;
 
-        Debug.Log("Room " + roomNumber + ": Enter the sequence!");
+        Debug.Log(
+            "Room " + roomNumber +
+            ": Enter the sequence!"
+        );
     }
 
     public void ButtonPressed(int colourIndex)
@@ -122,6 +169,14 @@ public class sequencepuzzle : MonoBehaviour
 
         if (colourIndex < 0 || colourIndex >= 4)
             return;
+
+        if (playerProgress >= sequence.Count)
+            return;
+
+        Debug.Log(
+            "Room " + roomNumber +
+            ": Button pressed " + colourIndex
+        );
 
         if (sequence[playerProgress] == colourIndex)
         {
@@ -136,6 +191,8 @@ public class sequencepuzzle : MonoBehaviour
 
                 if (manager != null)
                     manager.PuzzleSolved(roomNumber);
+                else
+                    Debug.LogError("Puzzle Manager is missing!");
             }
         }
         else
@@ -162,24 +219,19 @@ public class sequencepuzzle : MonoBehaviour
         if (!material.HasProperty("_EmissionColor"))
             return;
 
-        if (turnOn)
-        {
-            material.EnableKeyword("_EMISSION");
+        material.EnableKeyword("_EMISSION");
 
-            material.SetColor(
-                "_EmissionColor",
-                lightColors[index] * emissionStrength
-            );
-        }
-        else
-        {
-            material.SetColor("_EmissionColor", Color.black);
-        }
+        material.SetColor(
+            "_EmissionColor",
+            turnOn
+                ? lightColors[index] * emissionStrength
+                : Color.black
+        );
     }
 
     private void TurnAllLightsOff()
     {
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < lights.Length; i++)
         {
             SetLight(i, false);
         }

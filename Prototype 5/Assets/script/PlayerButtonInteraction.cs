@@ -24,7 +24,7 @@ public class PlayerButtonInteraction : MonoBehaviour
     {
         if (playerCamera == null)
         {
-            Debug.LogError("PlayerButtonInteraction: Player Camera is missing!");
+            Debug.LogError("PlayerButtonInteraction: Camera missing!");
             return;
         }
 
@@ -37,15 +37,27 @@ public class PlayerButtonInteraction : MonoBehaviour
             ray,
             out RaycastHit hit,
             interactionDistance,
-            interactionLayers))
+            interactionLayers,
+            QueryTriggerInteraction.Ignore))
         {
+            Debug.Log("E pressed. Hit: " + hit.collider.name);
+
             PuzzleButton button =
                 hit.collider.GetComponentInParent<PuzzleButton>();
 
             if (button != null)
             {
+                Debug.Log("Puzzle button detected: " + button.colourIndex);
                 button.Interact();
             }
+            else
+            {
+                Debug.Log("Hit object has no PuzzleButton component.");
+            }
+        }
+        else
+        {
+            Debug.Log("E pressed, but nothing was hit.");
         }
     }
 }

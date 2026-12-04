@@ -19,9 +19,40 @@ public class RoomDoor : MonoBehaviour
 
     private bool unlocked = false;
 
+    // LabLoopManager checks this property
+    public bool IsUnlocked
+    {
+        get { return unlocked; }
+    }
+
     private void Start()
     {
         LockDoor();
+    }
+
+    public void LockDoor()
+    {
+        unlocked = false;
+
+        if (doorBlocker != null)
+        {
+            doorBlocker.gameObject.SetActive(true);
+            doorBlocker.enabled = true;
+        }
+
+        if (passageTrigger != null)
+        {
+            passageTrigger.gameObject.SetActive(true);
+            passageTrigger.enabled = true;
+        }
+
+        if (closedDoor != null)
+            closedDoor.SetActive(true);
+
+        if (openDoor != null)
+            openDoor.SetActive(false);
+
+        Debug.Log("Room " + roomNumber + " door locked.");
     }
 
     public void UnlockDoor()
@@ -30,6 +61,12 @@ public class RoomDoor : MonoBehaviour
 
         if (doorBlocker != null)
             doorBlocker.enabled = false;
+
+        if (passageTrigger != null)
+        {
+            passageTrigger.gameObject.SetActive(true);
+            passageTrigger.enabled = true;
+        }
 
         if (closedDoor != null)
             closedDoor.SetActive(false);
@@ -40,28 +77,9 @@ public class RoomDoor : MonoBehaviour
         Debug.Log("Room " + roomNumber + " door unlocked!");
     }
 
-    public void LockDoor()
-    {
-        unlocked = false;
-
-        if (doorBlocker != null)
-            doorBlocker.enabled = true;
-
-        if (closedDoor != null)
-            closedDoor.SetActive(true);
-
-        if (openDoor != null)
-            openDoor.SetActive(false);
-    }
-
-    public bool IsUnlocked()
-    {
-        return unlocked;
-    }
-
     private void OnTriggerEnter(Collider other)
     {
-        if (passageTrigger == null || !passageTrigger.enabled)
+        if (!unlocked)
             return;
 
         if (!other.CompareTag("Player"))
