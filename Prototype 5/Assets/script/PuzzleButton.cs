@@ -7,32 +7,28 @@ public class PuzzleButton : MonoBehaviour
     [Header("Puzzle Reference")]
     public sequencepuzzle puzzle;
 
-    [Header("Button Settings")]
     [Range(0, 3)]
-    public int colourIndex;
+    public int colourIndex = 0;
 
     [Header("Button Visual")]
     public Renderer buttonRenderer;
     public Color pressedGlow = Color.white;
-
-    [Header("Press Settings")]
-    public float pressDuration = 0.15f;
+    public float pressDuration = 0.2f;
 
     private Material buttonMaterial;
     private Color originalEmission;
+    private Coroutine pressCoroutine;
 
-    private bool isAnimating = false;
-
-    private void Start()
+    private void Awake()
     {
         if (buttonRenderer != null)
         {
             buttonMaterial = buttonRenderer.material;
 
-            buttonMaterial.EnableKeyword("_EMISSION");
-
-            originalEmission =
-                buttonMaterial.GetColor("_EmissionColor");
+            if (buttonMaterial.HasProperty("_EmissionColor"))
+            {
+                originalEmission = buttonMaterial.GetColor("_EmissionColor");
+            }
         }
     }
 
@@ -40,35 +36,31 @@ public class PuzzleButton : MonoBehaviour
     {
         if (puzzle == null)
         {
-            Debug.LogWarning(name + ": Puzzle reference missing!");
+            Debug.LogError("PuzzleButton: Puzzle reference is missing!");
             return;
         }
 
         puzzle.ButtonPressed(colourIndex);
 
-        if (!isAnimating)
-            StartCoroutine(AnimateButton());
+        if (pressCoroutine != null)
+            StopCoroutine(pressCoroutine);
+
+        pressCoroutine = StartCoroutine(AnimateButton());
     }
 
     private IEnumerator AnimateButton()
     {
-        if (buttonMaterial == null)
+        if (buttonMaterial == null ||
+            !buttonMaterial.HasProperty("_EmissionColor"))
             yield break;
 
-        isAnimating = true;
-
-        buttonMaterial.SetColor(
-            "_EmissionColor",
-            pressedGlow * 2f
-        );
+        buttonMaterial.EnableKeyword("_EMISSION");
+        buttonMaterial.SetColor("_EmissionColor", pressedGlow);
 
         yield return new WaitForSeconds(pressDuration);
 
-        buttonMaterial.SetColor(
-            "_EmissionColor",
-            originalEmission
-        );
+        buttonMaterial.SetColor("_EmissionColor", originalEmission);
 
-        isAnimating = false;
+        pressCoroutine = null;
     }
 }

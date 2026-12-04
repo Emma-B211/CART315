@@ -4,12 +4,9 @@ using UnityEngine.InputSystem;
 
 public class PlayerButtonInteraction : MonoBehaviour
 {
-    [Header("Player Camera")]
-    public Camera playerCamera;
-
     [Header("Interaction Settings")]
+    public Camera playerCamera;
     public float interactionDistance = 3f;
-
     public LayerMask interactionLayers = ~0;
 
     private void Update()
@@ -19,15 +16,15 @@ public class PlayerButtonInteraction : MonoBehaviour
 
         if (Keyboard.current.eKey.wasPressedThisFrame)
         {
-            CheckForButton();
+            TryInteract();
         }
     }
 
-    private void CheckForButton()
+    private void TryInteract()
     {
         if (playerCamera == null)
         {
-            Debug.LogWarning("Player Camera is not assigned!");
+            Debug.LogError("PlayerButtonInteraction: Player Camera is missing!");
             return;
         }
 
@@ -36,14 +33,11 @@ public class PlayerButtonInteraction : MonoBehaviour
             playerCamera.transform.forward
         );
 
-        RaycastHit hit;
-
         if (Physics.Raycast(
             ray,
-            out hit,
+            out RaycastHit hit,
             interactionDistance,
-            interactionLayers,
-            QueryTriggerInteraction.Ignore))
+            interactionLayers))
         {
             PuzzleButton button =
                 hit.collider.GetComponentInParent<PuzzleButton>();
@@ -51,22 +45,7 @@ public class PlayerButtonInteraction : MonoBehaviour
             if (button != null)
             {
                 button.Interact();
-
-                Debug.Log("Pressed puzzle button: " + button.name);
             }
         }
-    }
-
-    private void OnDrawGizmos()
-    {
-        if (playerCamera == null)
-            return;
-
-        Gizmos.color = Color.yellow;
-
-        Gizmos.DrawRay(
-            playerCamera.transform.position,
-            playerCamera.transform.forward * interactionDistance
-        );
     }
 }

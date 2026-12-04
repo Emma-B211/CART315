@@ -7,7 +7,7 @@ public class PassageTrigger : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        Debug.Log("Passage trigger detected: " + other.name);
+        Debug.Log("PASSAGE TRIGGER ACTIVATED: " + other.name);
 
         if (roomDoor != null)
         {
@@ -15,7 +15,7 @@ public class PassageTrigger : MonoBehaviour
         }
         else
         {
-            Debug.LogError("RoomDoor is not assigned!");
+            Debug.LogError("ROOM DOOR REFERENCE IS MISSING!");
         }
     }
 }
