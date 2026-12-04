@@ -10,8 +10,11 @@ public class RoomDoor : MonoBehaviour
     public Collider doorBlocker;
     public Collider passageTrigger;
 
-    [Header("Door Models")]
+    [Header("Closed Door Objects")]
     public GameObject closedDoor;
+    public GameObject closedDoorKnob;
+
+    [Header("Open Door Object")]
     public GameObject openDoor;
 
     [Header("Puzzle Manager")]
@@ -20,6 +23,11 @@ public class RoomDoor : MonoBehaviour
     private bool unlocked = false;
     private bool playerEntered = false;
 
+    private void Start()
+    {
+        LockDoor();
+    }
+
     public void UnlockDoor()
     {
         if (unlocked)
@@ -27,19 +35,29 @@ public class RoomDoor : MonoBehaviour
 
         unlocked = true;
 
+        Debug.Log("Unlocking Room " + roomNumber);
+
+        // Remove physical door collision.
         if (doorBlocker != null)
             doorBlocker.enabled = false;
 
+        // Hide closed door.
         if (closedDoor != null)
             closedDoor.SetActive(false);
 
+        // Hide closed door knob.
+        if (closedDoorKnob != null)
+            closedDoorKnob.SetActive(false);
+
+        // Display open door.
         if (openDoor != null)
             openDoor.SetActive(true);
 
+        // Allow player to pass through.
         if (passageTrigger != null)
             passageTrigger.enabled = true;
 
-        Debug.Log("Room " + roomNumber + " door unlocked!");
+        Debug.Log("ROOM " + roomNumber + " DOOR OPENED!");
     }
 
     public void LockDoor()
@@ -47,17 +65,29 @@ public class RoomDoor : MonoBehaviour
         unlocked = false;
         playerEntered = false;
 
+        // Restore door collision.
         if (doorBlocker != null)
             doorBlocker.enabled = true;
 
+        // Display closed door.
         if (closedDoor != null)
             closedDoor.SetActive(true);
 
+        if (closedDoorKnob != null)
+            closedDoorKnob.SetActive(true);
+
+        // Hide open door.
         if (openDoor != null)
             openDoor.SetActive(false);
 
+        // Disable passage trigger.
         if (passageTrigger != null)
             passageTrigger.enabled = false;
+    }
+
+    public bool IsUnlocked()
+    {
+        return unlocked;
     }
 
     public void PlayerPassedThrough(Collider other)
@@ -65,7 +95,10 @@ public class RoomDoor : MonoBehaviour
         if (!unlocked || playerEntered)
             return;
 
-        if (!other.CompareTag("Player"))
+        Transform playerRoot = other.transform.root;
+
+        if (!other.CompareTag("Player") &&
+            !playerRoot.CompareTag("Player"))
             return;
 
         playerEntered = true;
