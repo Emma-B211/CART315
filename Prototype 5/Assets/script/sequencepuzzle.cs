@@ -45,27 +45,26 @@ public class sequencepuzzle : MonoBehaviour
     private Color[] colours;
 
     private void Awake()
+{
+    lights = new Renderer[]
     {
-        lights = new Renderer[]
-        {
-            greenLight,
-            blueLight,
-            purpleLight,
-            orangeLight
-        };
+        orangeLight,  // Index 0
+        purpleLight,  // Index 1
+        blueLight,    // Index 2
+        greenLight    // Index 3
+    };
 
-        colours = new Color[]
-        {
-            greenColor,
-            blueColor,
-            purpleColor,
-            orangeColor
-        };
+    colours = new Color[]
+    {
+        orangeColor,  // Index 0
+        purpleColor,  // Index 1
+        blueColor,    // Index 2
+        greenColor    // Index 3
+    };
 
-        TurnAllLightsOff();
-    }
-
-    private void Start()
+    TurnAllLightsOff();
+}   
+ private void Start()
     {
         // The manager controls when each room starts.
         // Only generate a sequence here if one hasn't been generated.
@@ -75,16 +74,34 @@ public class sequencepuzzle : MonoBehaviour
         }
     }
 
-    public void GenerateSequence()
-    {
-        correctSequence.Clear();
+   public void GenerateSequence()
+{
+    correctSequence.Clear();
 
-        for (int i = 0; i < sequenceLength; i++)
-        {
-            int colour = Random.Range(0, 4);
-            correctSequence.Add(colour);
-        }
+    for (int i = 0; i < sequenceLength; i++)
+    {
+        int colour = Random.Range(0, 4);
+        correctSequence.Add(colour);
     }
+
+    string[] colourNames =
+    {   "Orange",
+        "Purple",
+        "Light Blue",
+        "Green"
+        
+    };
+
+    string sequenceText = "";
+
+    foreach (int colour in correctSequence)
+    {
+        sequenceText += colourNames[colour] + " ";
+    }
+
+    Debug.Log("ROOM " + roomNumber +
+              " GENERATED SEQUENCE: " + sequenceText);
+}
 
     public void StartPuzzle()
     {
@@ -129,50 +146,70 @@ public class sequencepuzzle : MonoBehaviour
         Debug.Log("Room " + roomNumber + ": Enter the light sequence!");
     }
 
-    public void ButtonPressed(int colourIndex)
+   public void ButtonPressed(int colourIndex)
+{
+    if (!acceptingInput || completed || playingSequence)
     {
-        if (!acceptingInput || completed || playingSequence)
-            return;
+        Debug.Log("Puzzle is not accepting input.");
+        return;
+    }
 
-        if (colourIndex < 0 || colourIndex > 3)
-            return;
+    if (colourIndex < 0 || colourIndex > 3)
+        return;
 
-        if (colourIndex == correctSequence[playerProgress])
+    int expectedColour = correctSequence[playerProgress];
+
+    string[] colourNames =
+    {
+        "Orange",
+        "Purple",
+        "Light Blue",
+        "Green"
+    };
+
+    Debug.Log("ROOM: " + roomNumber);
+    Debug.Log("EXPECTED INDEX: " + expectedColour +
+              " (" + colourNames[expectedColour] + ")");
+    Debug.Log("PRESSED INDEX: " + colourIndex +
+              " (" + colourNames[colourIndex] + ")");
+
+    if (colourIndex == expectedColour)
+    {
+        playerProgress++;
+
+        Debug.Log("CORRECT! " + playerProgress +
+                  "/" + correctSequence.Count);
+
+        if (playerProgress >= correctSequence.Count)
         {
-            Debug.Log("Correct button!");
-
-            playerProgress++;
-
-            StopCoroutine("TurnOffPressedLight");
-            StartCoroutine(TurnOffPressedLight(colourIndex));
-
-            if (playerProgress >= correctSequence.Count)
-            {
-                PuzzleCompleted();
-            }
-        }
-        else
-        {
-            Debug.Log("Incorrect sequence!");
-
-            PuzzleFailed();
+            PuzzleCompleted();
         }
     }
+    else
+    {
+        Debug.LogError("WRONG COLOUR!");
+        PuzzleFailed();
+    }
+}
 
     private void PuzzleCompleted()
+{
+    completed = true;
+    acceptingInput = false;
+
+    TurnAllLightsOff();
+
+    Debug.Log("ROOM " + roomNumber + " PUZZLE COMPLETED!");
+
+    if (manager != null)
     {
-        completed = true;
-        acceptingInput = false;
-
-        TurnAllLightsOff();
-
-        Debug.Log("Room " + roomNumber + " completed!");
-
-        if (manager != null)
-        {
-            manager.PuzzleSolved(roomNumber);
-        }
+        manager.PuzzleSolved(roomNumber);
     }
+    else
+    {
+        Debug.LogError("LabLoopManager is not assigned!");
+    }
+}
 
     private void PuzzleFailed()
     {

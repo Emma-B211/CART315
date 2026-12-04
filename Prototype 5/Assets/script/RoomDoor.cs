@@ -6,10 +6,11 @@ public class RoomDoor : MonoBehaviour
     [Header("Room Settings")]
     public int roomNumber = 1;
 
-    [Header("Door Components")]
+    [Header("Door Colliders")]
     public Collider doorBlocker;
     public Collider passageTrigger;
 
+    [Header("Door Models")]
     public GameObject closedDoor;
     public GameObject openDoor;
 
@@ -17,14 +18,13 @@ public class RoomDoor : MonoBehaviour
     public LabLoopManager manager;
 
     private bool unlocked = false;
-
-    private void Start()
-    {
-        LockDoor();
-    }
+    private bool playerEntered = false;
 
     public void UnlockDoor()
     {
+        if (unlocked)
+            return;
+
         unlocked = true;
 
         if (doorBlocker != null)
@@ -45,6 +45,7 @@ public class RoomDoor : MonoBehaviour
     public void LockDoor()
     {
         unlocked = false;
+        playerEntered = false;
 
         if (doorBlocker != null)
             doorBlocker.enabled = true;
@@ -59,15 +60,21 @@ public class RoomDoor : MonoBehaviour
             passageTrigger.enabled = false;
     }
 
-    private void OnTriggerEnter(Collider other)
+    public void PlayerPassedThrough(Collider other)
     {
-        if (!unlocked)
+        if (!unlocked || playerEntered)
             return;
 
-        if (other.CompareTag("Player"))
-        {
-            if (manager != null)
-                manager.EnterNextRoom(roomNumber);
-        }
+        if (!other.CompareTag("Player"))
+            return;
+
+        playerEntered = true;
+
+        Debug.Log("Player passed through Room " + roomNumber);
+
+        if (manager != null)
+            manager.EnterNextRoom(roomNumber);
+        else
+            Debug.LogError("LabLoopManager is missing!");
     }
 }

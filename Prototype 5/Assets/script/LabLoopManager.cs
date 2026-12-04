@@ -24,56 +24,73 @@ public class LabLoopManager : MonoBehaviour
 
     private bool resetting = false;
 
-    private void Start()
+   private void Start()
+{
+    currentRoom = 1;
+
+    Debug.Log("Experiment started. Loading Room 1.");
+
+    if (puzzles == null || puzzles.Length == 0)
     {
-        ResetExperiment();
+        Debug.LogError("No puzzles assigned to LabLoopManager!");
+        return;
     }
+
+    for (int i = 0; i < puzzles.Length; i++)
+    {
+        if (puzzles[i] != null)
+        {
+            puzzles[i].StopAllCoroutines();
+            puzzles[i].GenerateSequence();
+        }
+    }
+
+    puzzles[0].StartPuzzle();
+}
 
     public void PuzzleSolved(int roomNumber)
+{
+    Debug.Log("Puzzle solved in Room " + roomNumber);
+
+    if (roomNumber < 1 || roomNumber > doors.Length)
     {
-        if (roomNumber != currentRoom)
-            return;
-
-        int index = roomNumber - 1;
-
-        if (index >= 0 && index < doors.Length)
-            doors[index].UnlockDoor();
-
-        if (messageText != null)
-            messageText.text = "ROOM COMPLETED!\nDOOR UNLOCKED.";
+        Debug.LogError("Invalid room number: " + roomNumber);
+        return;
     }
+
+    doors[roomNumber - 1].UnlockDoor();
+
+    if (messageText != null)
+    {
+        messageText.text = "Correct! Door unlocked.";
+    }
+}
 
     public void PuzzleFailed()
+{
+    Debug.Log("Incorrect sequence! Resetting experiment.");
+
+    ResetExperiment();
+}
+   public void EnterNextRoom(int completedRoom)
+{
+    Debug.Log("Player entered door from Room " + completedRoom);
+
+    currentRoom = completedRoom + 1;
+
+    if (currentRoom > puzzles.Length)
     {
-        if (resetting)
-            return;
-
-        if (messageText != null)
-            messageText.text = "INCORRECT SEQUENCE!\nRESETTING EXPERIMENT...";
-
+        Debug.Log("All five rooms completed!");
         ResetExperiment();
+        return;
     }
 
-    public void EnterNextRoom(int completedRoom)
-    {
-        if (completedRoom != currentRoom)
-            return;
+    MovePlayerToRoom(currentRoom);
 
-        if (completedRoom >= 5)
-        {
-            ResetExperiment();
-            return;
-        }
+    Debug.Log("Starting Room " + currentRoom + " puzzle.");
 
-        currentRoom++;
-
-        MovePlayerToRoom(currentRoom);
-
-        puzzles[currentRoom - 1].StartPuzzle();
-
-        if (messageText != null)
-            messageText.text = "ROOM " + currentRoom + "\nOBSERVE THE SEQUENCE.";
-    }
+    puzzles[currentRoom - 1].StartPuzzle();
+}
 
     public void ResetExperiment()
     {
@@ -81,7 +98,7 @@ public class LabLoopManager : MonoBehaviour
             return;
 
         resetting = true;
-
+        Debug.LogError("RESET EXPERIMENT WAS CALLED!");
         currentRoom = 1;
 
         foreach (RoomDoor door in doors)
