@@ -44,27 +44,19 @@ public class LabLoopManager : MonoBehaviour
         Debug.Log("3. MANAGER SETUP PASSED!");
 
         // Initialize all four rooms
-        for (int i = 0; i < TOTAL_ROOMS; i++)
-        {
-            puzzles[i].manager = this;
-            puzzles[i].roomNumber = i + 1;
+       for (int i = 0; i < TOTAL_ROOMS; i++)
+{
+    puzzles[i].manager = this;
+    puzzles[i].roomNumber = i + 1;
 
-            // Progressive difficulty: 2, 3, 4, 5 lights
-            puzzles[i].sequenceLength = 2 + i;
+    puzzles[i].sequenceLength = 4;
 
-            doors[i].manager = this;
-            doors[i].roomNumber = i + 1;
-            doors[i].LockDoor();
+    doors[i].manager = this;
+    doors[i].roomNumber = i + 1;
+    doors[i].LockDoor();
 
-            puzzles[i].GenerateSequence();
-
-            Debug.Log(
-                "Room " + (i + 1) +
-                " initialized with " +
-                puzzles[i].sequenceLength +
-                " lights."
-            );
-        }
+    puzzles[i].GenerateSequence();
+}
 
         currentRoom = 1;
 
@@ -140,34 +132,33 @@ public class LabLoopManager : MonoBehaviour
         return true;
     }
 
-   public void PuzzleSolved(int roomNumber)
+   
+public void PuzzleSolved(int roomNumber)
 {
+    Debug.Log("========== PUZZLE SOLVED ==========");
+    Debug.Log("Received Room Number: " + roomNumber);
+
     int index = roomNumber - 1;
 
-    Debug.Log("========== PUZZLE SOLVED ==========");
-    Debug.Log("Room Number: " + roomNumber);
-    Debug.Log("Door Array Index: " + index);
-
-    if (index < 0 || index >= doors.Length)
+    if (doors == null || index < 0 || index >= doors.Length)
     {
-        Debug.LogError("INVALID ROOM NUMBER: " + roomNumber);
+        Debug.LogError("INVALID ROOM NUMBER OR DOORS ARRAY!");
         return;
     }
 
     if (doors[index] == null)
     {
-        Debug.LogError("DOOR REFERENCE IS MISSING FOR ROOM " + roomNumber);
+        Debug.LogError("DOOR REFERENCE MISSING FOR ROOM " + roomNumber);
         return;
     }
 
-    Debug.Log("DOOR OBJECT: " + doors[index].gameObject.name);
-    Debug.Log("DOOR ROOM NUMBER: " + doors[index].roomNumber);
+    Debug.Log("Selected Door: " + doors[index].gameObject.name);
 
     doors[index].UnlockDoor();
 
-    Debug.Log("DOOR UNLOCKED: " + doors[index].IsUnlocked);
-    Debug.Log("==================================");
+    Debug.Log("UNLOCK REQUEST SENT FOR ROOM " + roomNumber);
 }
+
 
     public void PuzzleFailed()
 {

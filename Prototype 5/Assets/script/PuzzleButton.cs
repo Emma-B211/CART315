@@ -7,6 +7,7 @@ public class PuzzleButton : MonoBehaviour
     [Header("Puzzle Reference")]
     public sequencepuzzle puzzle;
 
+    [Header("Button Identity")]
     [Range(0, 3)]
     public int colourIndex = 0;
 
@@ -30,8 +31,8 @@ public class PuzzleButton : MonoBehaviour
     {
         if (buttonRenderer == null)
         {
-            Debug.LogWarning(
-                "Button Renderer missing: " + gameObject.name,
+            Debug.LogError(
+                "BUTTON RENDERER MISSING: " + gameObject.name,
                 gameObject
             );
             return;
@@ -42,40 +43,43 @@ public class PuzzleButton : MonoBehaviour
         if (buttonMaterial.HasProperty("_EmissionColor"))
         {
             buttonMaterial.EnableKeyword("_EMISSION");
-
-            // Buttons start with no emission.
-            buttonMaterial.SetColor(
-                "_EmissionColor",
-                Color.black
-            );
+            buttonMaterial.SetColor("_EmissionColor", Color.black);
         }
     }
 
-    public void Interact()
+   public void Interact()
+{
+    Debug.LogError("TEST 1: PUZZLE BUTTON INTERACTED!");
+
+    if (puzzle == null)
     {
-        if (puzzle == null)
+        Debug.LogError("PUZZLE REFERENCE MISSING!");
+        return;
+    }
+    Debug.Log(
+    "BUTTON ROOM CHECK: " + GetPath(transform) +
+    " | CONNECTED PUZZLE: " + puzzle.gameObject.name +
+    " | CONNECTED ROOM: " + puzzle.roomNumber
+);  
+    Debug.LogError("TEST 2: CONNECTED TO " + puzzle.gameObject.name);
+
+    puzzle.ButtonPressed(colourIndex);
+}
+    private string GetPath(Transform current)
+    {
+        string path = current.name;
+
+        while (current.parent != null)
         {
-            Debug.LogError(
-                "Puzzle reference missing: " + gameObject.name
-            );
-            return;
+            current = current.parent;
+            path = current.name + "/" + path;
         }
 
-        if (colourIndex < 0 || colourIndex >= colourNames.Length)
-        {
-            Debug.LogError("Invalid button index!");
-            return;
-        }
+        return path;
+    }
 
-        Debug.Log(
-            "BUTTON: " + gameObject.name +
-            " | COLOUR: " + colourNames[colourIndex] +
-            " | INDEX: " + colourIndex +
-            " | ROOM: " + puzzle.roomNumber
-        );
-
-        puzzle.ButtonPressed(colourIndex);
-
+    private void AnimateButtonPress()
+    {
         if (pressCoroutine != null)
         {
             StopCoroutine(pressCoroutine);
@@ -93,7 +97,6 @@ public class PuzzleButton : MonoBehaviour
             yield break;
         }
 
-        // Briefly glow when pressed.
         buttonMaterial.SetColor(
             "_EmissionColor",
             pressedGlow
@@ -101,7 +104,6 @@ public class PuzzleButton : MonoBehaviour
 
         yield return new WaitForSeconds(pressDuration);
 
-        // Turn completely off.
         buttonMaterial.SetColor(
             "_EmissionColor",
             Color.black

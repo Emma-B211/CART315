@@ -21,57 +21,69 @@ public class PlayerButtonInteraction : MonoBehaviour
     }
 
     private void TryInteract()
-{
-    if (playerCamera == null)
     {
-        Debug.LogError("Player camera missing!");
-        return;
-    }
+        if (playerCamera == null)
+        {
+            Debug.LogError("Player camera is missing!");
+            return;
+        }
 
-    Ray ray = new Ray(
-        playerCamera.transform.position,
-        playerCamera.transform.forward
-    );
-
-    RaycastHit hit;
-
-    if (Physics.Raycast(
-        ray,
-        out hit,
-        interactionDistance,
-        interactionLayers,
-        QueryTriggerInteraction.Ignore))
-    {
-        Debug.Log(
-            "RAYCAST HIT: " + hit.collider.name
+        Ray ray = new Ray(
+            playerCamera.transform.position,
+            playerCamera.transform.forward
         );
 
-        PuzzleButton button =
-            hit.collider.GetComponent<PuzzleButton>();
+        RaycastHit[] hits = Physics.RaycastAll(
+            ray,
+            interactionDistance,
+            interactionLayers,
+            QueryTriggerInteraction.Ignore
+        );
 
-        if (button == null)
+        System.Array.Sort(
+            hits,
+            (a, b) => a.distance.CompareTo(b.distance)
+        );
+
+        Debug.Log("========== RAYCAST DEBUG ==========");
+
+        if (hits.Length == 0)
         {
-            button =
-                hit.collider.GetComponentInParent<PuzzleButton>();
+            Debug.Log("NO COLLIDERS HIT!");
+            return;
         }
 
-        if (button != null)
+        foreach (RaycastHit hit in hits)
         {
             Debug.Log(
-                "SELECTED BUTTON: " + button.gameObject.name +
-                " | INDEX: " + button.colourIndex
+                "HIT OBJECT: " + hit.collider.gameObject.name +
+                " | DISTANCE: " + hit.distance
             );
 
-            button.Interact();
+            PuzzleButton button =
+                hit.collider.GetComponent<PuzzleButton>();
+
+            if (button == null)
+            {
+                button =
+                    hit.collider.GetComponentInParent<PuzzleButton>();
+            }
+
+            if (button != null)
+            {
+                Debug.Log(
+                    "SELECTED BUTTON: " + button.gameObject.name +
+                    " | INDEX: " + button.colourIndex
+                );
+
+                button.Interact();
+
+                Debug.Log("==================================");
+                return;
+            }
         }
-        else
-        {
-            Debug.Log("The object hit does not contain a PuzzleButton.");
-        }
+
+        Debug.Log("NO PUZZLE BUTTON FOUND IN RAYCAST!");
+        Debug.Log("==================================");
     }
-    else
-    {
-        Debug.Log("Nothing detected by raycast.");
-    }
-}
 }

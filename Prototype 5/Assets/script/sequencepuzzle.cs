@@ -105,6 +105,11 @@ public class sequencepuzzle : MonoBehaviour
 
     public void StartPuzzle()
     {
+        Debug.Log(
+    "STARTING PUZZLE | OBJECT: " + gameObject.name +
+    " | ROOM NUMBER: " + roomNumber +
+    " | INSTANCE ID: " + GetInstanceID()
+);
         if (solved)
             return;
 
@@ -157,62 +162,74 @@ public class sequencepuzzle : MonoBehaviour
         Debug.Log("Room " + roomNumber + ": Enter the sequence!");
     }
 
-    public void ButtonPressed(int colourIndex)
+
+public void ButtonPressed(int colourIndex)
 {
-    Debug.Log("TEST: BUTTON PRESSED REACHED SEQUENCEPUZZLE!");
+    Debug.LogError(
+        "TEST 3: INPUT RECEIVED | Room: " + roomNumber +
+        " | Button Index: " + colourIndex
+    );
+
+    Debug.Log(
+        "Accepting Input: " + acceptingInput +
+        " | Solved: " + solved +
+        " | Progress: " + playerProgress +
+        " | Sequence Length: " + sequence.Count
+    );
 
     if (!acceptingInput || solved)
+    {
+        Debug.LogWarning("INPUT REJECTED: Puzzle is not accepting input!");
         return;
-        if (colourIndex < 0 || colourIndex >= 4)
-        {
-            Debug.LogError("Invalid button index: " + colourIndex);
-            return;
-        }
-
-        if (playerProgress >= sequence.Count)
-            return;
-
-        int expectedColour = sequence[playerProgress];
-
-        string[] colours =
-        {
-            "ORANGE", "PURPLE", "BLUE", "GREEN"
-        };
-
-        Debug.Log(
-            "Expected: " + colours[expectedColour] +
-            " | Received: " + colours[colourIndex]
-        );
-
-        if (expectedColour != colourIndex)
-        {
-            acceptingInput = false;
-
-            Debug.LogError(
-                "WRONG BUTTON! Expected: " + colours[expectedColour] +
-                " | Received: " + colours[colourIndex]
-            );
-
-            if (manager != null)
-                manager.PuzzleFailed();
-            else
-                Debug.LogError("Puzzle manager is missing!");
-
-            return;
-        }
-
-        playerProgress++;
-
-        Debug.Log(
-            "CORRECT INPUT: " +
-            playerProgress + "/" + sequence.Count
-        );
-
-        if (playerProgress == sequence.Count)
-        {
-            CompletePuzzle();
-        }
     }
+
+    if (colourIndex < 0 || colourIndex >= 4)
+    {
+        Debug.LogError("INVALID BUTTON INDEX!");
+        return;
+    }
+
+    if (playerProgress >= sequence.Count)
+        return;
+
+    int expectedColour = sequence[playerProgress];
+
+    string[] colours =
+    {
+        "ORANGE", "PURPLE", "BLUE", "GREEN"
+    };
+
+    Debug.Log(
+        "EXPECTED: " + colours[expectedColour] +
+        " | RECEIVED: " + colours[colourIndex]
+    );
+
+    if (expectedColour != colourIndex)
+    {
+        acceptingInput = false;
+
+        Debug.LogError("WRONG BUTTON!");
+
+        if (manager != null)
+            manager.PuzzleFailed();
+
+        return;
+    }
+
+    playerProgress++;
+
+    Debug.LogError(
+        "CORRECT INPUT: " + playerProgress +
+        "/" + sequence.Count
+    );
+
+    if (playerProgress == sequence.Count)
+    {
+        Debug.LogError("ALL INPUTS CORRECT! COMPLETING PUZZLE!");
+        CompletePuzzle();
+    }
+}
+
 
     private void CompletePuzzle()
     {
@@ -285,28 +302,47 @@ public class sequencepuzzle : MonoBehaviour
         successCoroutine = null;
     }
 
-    private void SetLight(int index, bool turnOn)
+    
+private void SetLight(int index, bool turnOn)
+{
+    if (index < 0 || index >= lights.Length)
+        return;
+
+    if (lights[index] == null)
+        return;
+
+    string[] colourNames =
     {
-        if (index < 0 || index >= lights.Length)
-            return;
+        "ORANGE",
+        "PURPLE",
+        "BLUE",
+        "GREEN"
+    };
 
-        if (lights[index] == null)
-            return;
-
-        Material material = lights[index].material;
-
-        if (!material.HasProperty("_EmissionColor"))
-            return;
-
-        material.EnableKeyword("_EMISSION");
-
-        material.SetColor(
-            "_EmissionColor",
-            turnOn
-                ? lightColors[index] * emissionStrength
-                : Color.black
+    if (turnOn)
+    {
+        Debug.Log(
+            "LIGHT FLASHING: " + colourNames[index] +
+            " | INDEX: " + index +
+            " | PUZZLE: " + gameObject.name
         );
     }
+
+    Material material = lights[index].material;
+
+    if (!material.HasProperty("_EmissionColor"))
+        return;
+
+    material.EnableKeyword("_EMISSION");
+
+    material.SetColor(
+        "_EmissionColor",
+        turnOn
+            ? lightColors[index] * emissionStrength
+            : Color.black
+    );
+}
+
 
     private void TurnAllLightsOff()
     {

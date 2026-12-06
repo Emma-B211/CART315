@@ -54,11 +54,10 @@ public class RoomDoor : MonoBehaviour
         Debug.Log("Room " + roomNumber + " door locked.");
     }
 
-   public void UnlockDoor()
+  
+public void UnlockDoor()
 {
-    Debug.Log("========== UNLOCKING DOOR ==========");
-    Debug.Log("Door Object: " + gameObject.name);
-    Debug.Log("Room Number: " + roomNumber);
+    Debug.Log("UNLOCK DOOR CALLED: " + gameObject.name);
 
     unlocked = true;
 
@@ -72,29 +71,29 @@ public class RoomDoor : MonoBehaviour
         Debug.LogError("DOOR BLOCKER IS NOT ASSIGNED!");
     }
 
+    if (passageTrigger != null)
+    {
+        passageTrigger.gameObject.SetActive(true);
+        passageTrigger.enabled = true;
+    }
+
     if (closedDoor != null)
-    {
         closedDoor.SetActive(false);
-        Debug.Log("Closed door hidden.");
-    }
     else
-    {
-        Debug.LogError("CLOSED DOOR IS NOT ASSIGNED!");
-    }
+        Debug.LogWarning("Closed door model is not assigned.");
 
     if (openDoor != null)
-    {
         openDoor.SetActive(true);
-        Debug.Log("Open door displayed.");
-    }
     else
-    {
-        Debug.LogError("OPEN DOOR IS NOT ASSIGNED!");
-    }
+        Debug.LogWarning("Open door model is not assigned.");
 
-    Debug.Log("DOOR UNLOCKED STATUS: " + unlocked);
-    Debug.Log("====================================");
+    Debug.Log(
+        "DOOR STATUS | Unlocked: " + unlocked +
+        " | Open Model Active: " +
+        (openDoor != null && openDoor.activeSelf)
+    );
 }
+
 
     private void OnTriggerEnter(Collider other)
     {
