@@ -4,8 +4,6 @@ using System.Collections;
 
 public class PuzzleButton : MonoBehaviour
 {
-    public LabLoopManager manager;
-
     [Header("Puzzle Reference")]
     public sequencepuzzle puzzle;
 
@@ -18,50 +16,73 @@ public class PuzzleButton : MonoBehaviour
     public float pressDuration = 0.2f;
 
     private Material buttonMaterial;
-    private Color originalEmission;
     private Coroutine pressCoroutine;
+
+    private static readonly string[] colourNames =
+    {
+        "ORANGE",
+        "PURPLE",
+        "BLUE",
+        "GREEN"
+    };
 
     private void Awake()
     {
-        if (buttonRenderer != null)
+        if (buttonRenderer == null)
         {
-            buttonMaterial = buttonRenderer.material;
+            Debug.LogWarning(
+                "Button Renderer missing: " + gameObject.name,
+                gameObject
+            );
+            return;
+        }
 
-            if (buttonMaterial.HasProperty("_EmissionColor"))
-            {
-                originalEmission = Color.black;
-            }
+        buttonMaterial = buttonRenderer.material;
+
+        if (buttonMaterial.HasProperty("_EmissionColor"))
+        {
+            buttonMaterial.EnableKeyword("_EMISSION");
+
+            // Buttons start with no emission.
+            buttonMaterial.SetColor(
+                "_EmissionColor",
+                Color.black
+            );
         }
     }
 
-    
-public void Interact()
-{
-    if (puzzle == null)
+    public void Interact()
     {
-        Debug.LogError(
-            "PuzzleButton: Puzzle reference missing on " + gameObject.name
+        if (puzzle == null)
+        {
+            Debug.LogError(
+                "Puzzle reference missing: " + gameObject.name
+            );
+            return;
+        }
+
+        if (colourIndex < 0 || colourIndex >= colourNames.Length)
+        {
+            Debug.LogError("Invalid button index!");
+            return;
+        }
+
+        Debug.Log(
+            "BUTTON: " + gameObject.name +
+            " | COLOUR: " + colourNames[colourIndex] +
+            " | INDEX: " + colourIndex +
+            " | ROOM: " + puzzle.roomNumber
         );
-        return;
+
+        puzzle.ButtonPressed(colourIndex);
+
+        if (pressCoroutine != null)
+        {
+            StopCoroutine(pressCoroutine);
+        }
+
+        pressCoroutine = StartCoroutine(AnimateButton());
     }
-
-    Debug.Log("========== BUTTON PRESSED ==========");
-    Debug.Log("GameObject: " + gameObject.name);
-    Debug.Log("Colour Index: " + colourIndex);
-    Debug.Log("Puzzle Room: " + puzzle.roomNumber);
-    Debug.Log("Puzzle Reference: " + puzzle.name);
-    Debug.Log("====================================");
-
-    puzzle.ButtonPressed(colourIndex);
-
-    if (pressCoroutine != null)
-    {
-        StopCoroutine(pressCoroutine);
-    }
-
-    pressCoroutine = StartCoroutine(AnimateButton());
-}
-
 
     private IEnumerator AnimateButton()
     {
@@ -72,17 +93,28 @@ public void Interact()
             yield break;
         }
 
-        buttonMaterial.EnableKeyword("_EMISSION");
-
-        buttonMaterial.SetColor("_EmissionColor", pressedGlow);
+        // Briefly glow when pressed.
+        buttonMaterial.SetColor(
+            "_EmissionColor",
+            pressedGlow
+        );
 
         yield return new WaitForSeconds(pressDuration);
 
+        // Turn completely off.
         buttonMaterial.SetColor(
             "_EmissionColor",
-            originalEmission
+            Color.black
         );
 
         pressCoroutine = null;
+    }
+
+    private void OnDestroy()
+    {
+        if (buttonMaterial != null)
+        {
+            Destroy(buttonMaterial);
+        }
     }
 }

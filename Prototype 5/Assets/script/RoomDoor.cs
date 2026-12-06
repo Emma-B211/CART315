@@ -54,27 +54,47 @@ public class RoomDoor : MonoBehaviour
         Debug.Log("Room " + roomNumber + " door locked.");
     }
 
-    public void UnlockDoor()
+   public void UnlockDoor()
+{
+    Debug.Log("========== UNLOCKING DOOR ==========");
+    Debug.Log("Door Object: " + gameObject.name);
+    Debug.Log("Room Number: " + roomNumber);
+
+    unlocked = true;
+
+    if (doorBlocker != null)
     {
-        unlocked = true;
-
-        if (doorBlocker != null)
-            doorBlocker.enabled = false;
-
-        if (passageTrigger != null)
-        {
-            passageTrigger.gameObject.SetActive(true);
-            passageTrigger.enabled = true;
-        }
-
-        if (closedDoor != null)
-            closedDoor.SetActive(false);
-
-        if (openDoor != null)
-            openDoor.SetActive(true);
-
-        Debug.Log("Room " + roomNumber + " door opened.");
+        doorBlocker.enabled = false;
+        Debug.Log("Door blocker disabled.");
     }
+    else
+    {
+        Debug.LogError("DOOR BLOCKER IS NOT ASSIGNED!");
+    }
+
+    if (closedDoor != null)
+    {
+        closedDoor.SetActive(false);
+        Debug.Log("Closed door hidden.");
+    }
+    else
+    {
+        Debug.LogError("CLOSED DOOR IS NOT ASSIGNED!");
+    }
+
+    if (openDoor != null)
+    {
+        openDoor.SetActive(true);
+        Debug.Log("Open door displayed.");
+    }
+    else
+    {
+        Debug.LogError("OPEN DOOR IS NOT ASSIGNED!");
+    }
+
+    Debug.Log("DOOR UNLOCKED STATUS: " + unlocked);
+    Debug.Log("====================================");
+}
 
     private void OnTriggerEnter(Collider other)
     {

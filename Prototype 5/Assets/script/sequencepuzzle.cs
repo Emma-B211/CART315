@@ -37,7 +37,6 @@ public class sequencepuzzle : MonoBehaviour
 
     private Renderer[] lights;
     private Color[] lightColors;
-
     private List<int> sequence = new List<int>();
 
     private int playerProgress = 0;
@@ -49,30 +48,8 @@ public class sequencepuzzle : MonoBehaviour
     private Coroutine sequenceCoroutine;
     private Coroutine successCoroutine;
 
-    private string GetPath(Transform current)
-    {
-        string path = current.name;
-
-        while (current.parent != null)
-        {
-            current = current.parent;
-            path = current.name + "/" + path;
-        }
-
-        return path;
-    }
-
     private void Awake()
     {
-        Debug.Log(
-            "PUZZLE INSTANCE: " + gameObject.name +
-            " | ID: " + GetInstanceID() +
-            " | Orange: " + (orangeLight != null) +
-            " | Purple: " + (purpleLight != null) +
-            " | Blue: " + (blueLight != null) +
-            " | Green: " + (greenLight != null)
-        );
-
         lights = new Renderer[]
         {
             orangeLight,
@@ -96,20 +73,9 @@ public class sequencepuzzle : MonoBehaviour
             if (lights[i] == null)
             {
                 lightsConfigured = false;
-
-                Debug.LogWarning(
-                    "MISSING LIGHT REFERENCE!" +
-                    " | Object: " + gameObject.name +
-                    " | Path: " + GetPath(transform) +
-                    " | Room: " + roomNumber +
-                    " | Light Index: " + i +
-                    " | Instance ID: " + GetInstanceID(),
-                    gameObject
-                );
-
-                Debug.Log(
-                    "MISSING LIGHT SCRIPT LOCATION: " +
-                    GetPath(transform)
+                Debug.LogError(
+                    "Missing light reference at index " + i +
+                    " on puzzle " + gameObject.name
                 );
             }
         }
@@ -120,30 +86,19 @@ public class sequencepuzzle : MonoBehaviour
     public void GenerateSequence()
     {
         sequence.Clear();
-
         playerProgress = 0;
         solved = false;
         acceptingInput = false;
 
-        Debug.Log(
-            "Generating Room " + roomNumber +
-            " | Sequence Length: " + sequenceLength
-        );
         for (int i = 0; i < sequenceLength; i++)
-    {
-         sequence.Add(Random.Range(0, 4));
-    }
+        {
+            sequence.Add(Random.Range(0, 4));
+        }
 
-    Debug.Log(
-    "ROOM " + roomNumber +
-    " EXPECTED SEQUENCE: " +
-    string.Join(", ", sequence)
-);
-
-        // Debug.Log(
-        //     "Room " + roomNumber +
-        //     " generated " + sequence.Count + " lights."
-        // );
+        Debug.Log(
+            "Room " + roomNumber +
+            " generated sequence: " + string.Join(", ", sequence)
+        );
 
         TurnAllLightsOff();
     }
@@ -151,36 +106,26 @@ public class sequencepuzzle : MonoBehaviour
     public void StartPuzzle()
     {
         if (solved)
-        {
-            Debug.Log("Room " + roomNumber + " is already solved.");
             return;
-        }
-
-        Debug.Log("Starting light sequence for Room " + roomNumber);
 
         if (!lightsConfigured)
         {
             Debug.LogError(
-                "Room " + roomNumber +
-                " cannot start because its light references are missing!"
+                "Room " + roomNumber + " has missing light references."
             );
             return;
-        }
-
-        if (sequenceCoroutine != null)
-        {
-            StopCoroutine(sequenceCoroutine);
-            sequenceCoroutine = null;
         }
 
         if (sequence.Count == 0)
         {
             Debug.LogError(
-                "Room " + roomNumber +
-                " has no generated sequence!"
+                "Room " + roomNumber + " has no generated sequence."
             );
             return;
         }
+
+        if (sequenceCoroutine != null)
+            StopCoroutine(sequenceCoroutine);
 
         solved = false;
         acceptingInput = false;
@@ -193,19 +138,14 @@ public class sequencepuzzle : MonoBehaviour
 
     private IEnumerator PlaySequence()
     {
-        acceptingInput = false;
-        playerProgress = 0;
-
         yield return new WaitForSeconds(pauseBeforePlayerInput);
 
         foreach (int colourIndex in sequence)
         {
             SetLight(colourIndex, true);
-
             yield return new WaitForSeconds(lightOnDuration);
 
             SetLight(colourIndex, false);
-
             yield return new WaitForSeconds(pauseBetweenLights);
         }
 
@@ -214,113 +154,124 @@ public class sequencepuzzle : MonoBehaviour
         acceptingInput = true;
         sequenceCoroutine = null;
 
-        Debug.Log(
-            "Room " + roomNumber +
-            ": Enter the sequence!"
-        );
+        Debug.Log("Room " + roomNumber + ": Enter the sequence!");
     }
 
-    
-public void ButtonPressed(int colourIndex)
+    public void ButtonPressed(int colourIndex)
 {
+    Debug.Log("TEST: BUTTON PRESSED REACHED SEQUENCEPUZZLE!");
+
     if (!acceptingInput || solved)
-    {
+        return;
+        if (colourIndex < 0 || colourIndex >= 4)
+        {
+            Debug.LogError("Invalid button index: " + colourIndex);
+            return;
+        }
+
+        if (playerProgress >= sequence.Count)
+            return;
+
+        int expectedColour = sequence[playerProgress];
+
+        string[] colours =
+        {
+            "ORANGE", "PURPLE", "BLUE", "GREEN"
+        };
+
         Debug.Log(
-            "INPUT IGNORED | Room: " + roomNumber +
-            " | Accepting: " + acceptingInput +
-            " | Solved: " + solved
+            "Expected: " + colours[expectedColour] +
+            " | Received: " + colours[colourIndex]
         );
-        return;
-    }
 
-    if (colourIndex < 0 || colourIndex >= 4)
-        return;
+        if (expectedColour != colourIndex)
+        {
+            acceptingInput = false;
 
-    if (playerProgress >= sequence.Count)
-        return;
+            Debug.LogError(
+                "WRONG BUTTON! Expected: " + colours[expectedColour] +
+                " | Received: " + colours[colourIndex]
+            );
 
-    int expectedColour = sequence[playerProgress];
+            if (manager != null)
+                manager.PuzzleFailed();
+            else
+                Debug.LogError("Puzzle manager is missing!");
 
-    Debug.Log(
-        "ROOM: " + roomNumber +
-        " | PRESSED: " + colourIndex +
-        " | EXPECTED: " + expectedColour +
-        " | PROGRESS: " + playerProgress
-    );
+            return;
+        }
 
-    if (expectedColour == colourIndex)
-    {
         playerProgress++;
 
         Debug.Log(
-            "CORRECT INPUT! Progress: " +
+            "CORRECT INPUT: " +
             playerProgress + "/" + sequence.Count
         );
 
-        if (playerProgress >= sequence.Count)
+        if (playerProgress == sequence.Count)
         {
-            solved = true;
-            acceptingInput = false;
-
-            Debug.Log("PUZZLE COMPLETED: Room " + roomNumber);
-
-            successCoroutine = StartCoroutine(ShowSuccess());
-
-            if (manager != null)
-            {
-                Debug.Log("PUZZLE MANAGER: " + manager.name);
-                Debug.Log("COMPLETED ROOM: " + roomNumber);
-
-                manager.PuzzleSolved(roomNumber);
-            }
-            else
-            {
-                Debug.LogError("Puzzle Manager is missing!");
-            }
+            CompletePuzzle();
         }
     }
-    else
+
+    private void CompletePuzzle()
     {
+        if (solved)
+            return;
+
+        solved = true;
         acceptingInput = false;
 
-        Debug.LogError(
-            "WRONG BUTTON! Expected: " +
-            expectedColour +
-            " | Received: " + colourIndex
+        Debug.Log(
+            "PUZZLE COMPLETED! Room " + roomNumber
         );
 
-        if (manager != null)
+        if (sequenceCoroutine != null)
         {
-            manager.PuzzleFailed();
+            StopCoroutine(sequenceCoroutine);
+            sequenceCoroutine = null;
         }
-        else
+
+        successCoroutine = StartCoroutine(ShowSuccess());
+
+        // Find the manager if it was not assigned.
+        if (manager == null)
+            manager = FindFirstObjectByType<LabLoopManager>();
+
+        if (manager == null)
         {
-            Debug.LogError("Puzzle Manager is missing!");
+            Debug.LogError(
+                "CANNOT UNLOCK DOOR: No LabLoopManager found!"
+            );
+            return;
         }
+
+        Debug.Log(
+            "Sending unlock request to LabLoopManager for Room " +
+            roomNumber
+        );
+
+        manager.PuzzleSolved(roomNumber);
     }
-}
 
     private IEnumerator ShowSuccess()
     {
-        Debug.Log("Showing success animation for Room " + roomNumber);
-
         for (int i = 0; i < successFlashCount; i++)
         {
             for (int j = 0; j < lights.Length; j++)
             {
-                if (lights[j] != null)
+                if (lights[j] == null)
+                    continue;
+
+                Material mat = lights[j].material;
+
+                if (mat.HasProperty("_EmissionColor"))
                 {
-                    Material mat = lights[j].material;
-
-                    if (mat.HasProperty("_EmissionColor"))
-                    {
-                        mat.EnableKeyword("_EMISSION");
-
-                        mat.SetColor(
-                            "_EmissionColor",
-                            successColor * emissionStrength
-                        );
-                    }
+                    mat.EnableKeyword("_EMISSION");
+                    mat.SetColor(
+                        "_EmissionColor",
+                        successColor * emissionStrength
+                    );
                 }
             }
 
@@ -332,10 +283,6 @@ public void ButtonPressed(int colourIndex)
         }
 
         successCoroutine = null;
-
-        Debug.Log(
-            "Success animation finished for Room " + roomNumber
-        );
     }
 
     private void SetLight(int index, bool turnOn)
@@ -387,7 +334,6 @@ public void ButtonPressed(int colourIndex)
         }
 
         sequence.Clear();
-
         playerProgress = 0;
         acceptingInput = false;
         solved = false;

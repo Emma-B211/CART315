@@ -140,22 +140,34 @@ public class LabLoopManager : MonoBehaviour
         return true;
     }
 
-    public void PuzzleSolved(int roomNumber)
+   public void PuzzleSolved(int roomNumber)
+{
+    int index = roomNumber - 1;
+
+    Debug.Log("========== PUZZLE SOLVED ==========");
+    Debug.Log("Room Number: " + roomNumber);
+    Debug.Log("Door Array Index: " + index);
+
+    if (index < 0 || index >= doors.Length)
     {
-        int index = roomNumber - 1;
-
-        if (index < 0 || index >= doors.Length)
-        {
-            Debug.LogError("Invalid room number: " + roomNumber);
-            return;
-        }
-
-        Debug.Log("Puzzle solved for Room " + roomNumber);
-
-        doors[index].UnlockDoor();
-
-        Debug.Log("Door unlocked for Room " + roomNumber);
+        Debug.LogError("INVALID ROOM NUMBER: " + roomNumber);
+        return;
     }
+
+    if (doors[index] == null)
+    {
+        Debug.LogError("DOOR REFERENCE IS MISSING FOR ROOM " + roomNumber);
+        return;
+    }
+
+    Debug.Log("DOOR OBJECT: " + doors[index].gameObject.name);
+    Debug.Log("DOOR ROOM NUMBER: " + doors[index].roomNumber);
+
+    doors[index].UnlockDoor();
+
+    Debug.Log("DOOR UNLOCKED: " + doors[index].IsUnlocked);
+    Debug.Log("==================================");
+}
 
     public void PuzzleFailed()
 {
