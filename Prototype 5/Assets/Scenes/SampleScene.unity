@@ -1273,7 +1273,7 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.5, y: 0.5, z: 0.5}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &244633006
+--- !u!114 &244633008
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1285,12 +1285,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d928ced28fc5a4d2a89aca4e8728275e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PuzzleButton
-  manager: {fileID: 244891982}
+  manager: {fileID: 1644541618}
   puzzle: {fileID: 116919596}
-  colourIndex: 3
+  colourIndex: 0
   buttonRenderer: {fileID: 1161863575}
-  pressedGlow: {r: 0.51050675, g: 1, b: 0.3726415, a: 1}
-  pressDuration: 0.15
+  pressedGlow: {r: 0.55937624, g: 1, b: 0.504717, a: 1}
+  pressDuration: 0.2
 --- !u!1 &244891981
 GameObject:
   m_ObjectHideFlags: 0
@@ -3143,10 +3143,10 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: af6edee0e2fa344d3bf92a163b5b29bc, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 244633006}
+      addedObject: {fileID: 244633005}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: af6edee0e2fa344d3bf92a163b5b29bc, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 244633005}
+      addedObject: {fileID: 244633008}
   m_SourcePrefab: {fileID: 100100000, guid: af6edee0e2fa344d3bf92a163b5b29bc, type: 3}
 --- !u!23 &628481057 stripped
 MeshRenderer:
@@ -5601,7 +5601,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::sequencepuzzle
   roomNumber: 2
-  sequenceLength: 3
+  sequenceLength: 2
   manager: {fileID: 1644541618}
   orangeLight: {fileID: 73973143}
   purpleLight: {fileID: 509728992}
@@ -5670,7 +5670,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::sequencepuzzle
   roomNumber: 1
-  sequenceLength: 2
+  sequenceLength: 1
   manager: {fileID: 244891982}
   orangeLight: {fileID: 810108500}
   purpleLight: {fileID: 796765847}
@@ -11287,10 +11287,10 @@ MonoBehaviour:
   roomNumber: 1
   sequenceLength: 3
   manager: {fileID: 244891982}
-  orangeLight: {fileID: 0}
-  purpleLight: {fileID: 0}
-  blueLight: {fileID: 0}
-  greenLight: {fileID: 0}
+  orangeLight: {fileID: 670776719}
+  purpleLight: {fileID: 1019299850}
+  blueLight: {fileID: 1759991347}
+  greenLight: {fileID: 191776154}
   orangeColor: {r: 1, g: 0.35, b: 0.05, a: 1}
   purpleColor: {r: 0.6, g: 0.1, b: 1, a: 1}
   blueColor: {r: 0.1, g: 0.5, b: 1, a: 1}
@@ -11341,7 +11341,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::sequencepuzzle
   roomNumber: 2
-  sequenceLength: 3
+  sequenceLength: 2
   manager: {fileID: 244891982}
   orangeLight: {fileID: 73973143}
   purpleLight: {fileID: 509728992}

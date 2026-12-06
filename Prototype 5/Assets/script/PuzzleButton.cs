@@ -29,39 +29,59 @@ public class PuzzleButton : MonoBehaviour
 
             if (buttonMaterial.HasProperty("_EmissionColor"))
             {
-                originalEmission = buttonMaterial.GetColor("_EmissionColor");
+                originalEmission = Color.black;
             }
         }
     }
 
-    public void Interact()
+    
+public void Interact()
+{
+    if (puzzle == null)
     {
-        if (puzzle == null)
-        {
-            Debug.LogError("PuzzleButton: Puzzle reference is missing!");
-            return;
-        }
-
-        puzzle.ButtonPressed(colourIndex);
-
-        if (pressCoroutine != null)
-            StopCoroutine(pressCoroutine);
-
-        pressCoroutine = StartCoroutine(AnimateButton());
+        Debug.LogError(
+            "PuzzleButton: Puzzle reference missing on " + gameObject.name
+        );
+        return;
     }
+
+    Debug.Log("========== BUTTON PRESSED ==========");
+    Debug.Log("GameObject: " + gameObject.name);
+    Debug.Log("Colour Index: " + colourIndex);
+    Debug.Log("Puzzle Room: " + puzzle.roomNumber);
+    Debug.Log("Puzzle Reference: " + puzzle.name);
+    Debug.Log("====================================");
+
+    puzzle.ButtonPressed(colourIndex);
+
+    if (pressCoroutine != null)
+    {
+        StopCoroutine(pressCoroutine);
+    }
+
+    pressCoroutine = StartCoroutine(AnimateButton());
+}
+
 
     private IEnumerator AnimateButton()
     {
         if (buttonMaterial == null ||
             !buttonMaterial.HasProperty("_EmissionColor"))
+        {
+            pressCoroutine = null;
             yield break;
+        }
 
         buttonMaterial.EnableKeyword("_EMISSION");
+
         buttonMaterial.SetColor("_EmissionColor", pressedGlow);
 
         yield return new WaitForSeconds(pressDuration);
 
-        buttonMaterial.SetColor("_EmissionColor", originalEmission);
+        buttonMaterial.SetColor(
+            "_EmissionColor",
+            originalEmission
+        );
 
         pressCoroutine = null;
     }

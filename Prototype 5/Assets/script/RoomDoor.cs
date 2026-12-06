@@ -19,16 +19,15 @@ public class RoomDoor : MonoBehaviour
 
     private bool unlocked = false;
 
-    // LabLoopManager checks this property
     public bool IsUnlocked
     {
         get { return unlocked; }
     }
 
-    private void Start()
-    {
-        LockDoor();
-    }
+   private void Awake()
+{
+    LockDoor();
+}
 
     public void LockDoor()
     {
@@ -74,7 +73,7 @@ public class RoomDoor : MonoBehaviour
         if (openDoor != null)
             openDoor.SetActive(true);
 
-        Debug.Log("Room " + roomNumber + " door unlocked!");
+        Debug.Log("Room " + roomNumber + " door opened.");
     }
 
     private void OnTriggerEnter(Collider other)
@@ -91,14 +90,19 @@ public class RoomDoor : MonoBehaviour
     public void PlayerPassedThrough(Collider other)
     {
         if (!unlocked)
-        {
-            Debug.Log("Room " + roomNumber + " door is still locked.");
             return;
-        }
+
+        if (!other.CompareTag("Player"))
+            return;
 
         if (manager != null)
+        {
+            Debug.Log("Player entering Room " + (roomNumber + 1));
             manager.EnterNextRoom(roomNumber);
+        }
         else
+        {
             Debug.LogError("RoomDoor: LabLoopManager is not assigned!");
+        }
     }
 }
