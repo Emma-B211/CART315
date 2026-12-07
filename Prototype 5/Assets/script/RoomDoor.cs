@@ -56,46 +56,47 @@ public class RoomDoor : MonoBehaviour
 
     
 
+
 public void UnlockDoor()
 {
     unlocked = true;
 
-    Debug.Log("DOOR UNLOCKING: " + gameObject.name);
-
+    // Disable the physical door collision.
     if (doorBlocker != null)
     {
         doorBlocker.enabled = false;
-        Debug.Log("DOOR BLOCKER DISABLED");
     }
 
+    // Hide the entire closed door model.
     if (closedDoor != null)
     {
         closedDoor.SetActive(false);
-        Debug.Log("CLOSED DOOR HIDDEN");
-    }
-
-    if (openDoor != null)
-    {
-        openDoor.SetActive(true);
-
-        Debug.Log("OPEN DOOR ACTIVATED: " +
-                  openDoor.name);
-
-        Debug.Log("OPEN DOOR ACTIVE IN HIERARCHY: " +
-                  openDoor.activeInHierarchy);
+        Debug.Log("CLOSED DOOR HIDDEN: " + closedDoor.name);
     }
     else
     {
-        Debug.LogError("OPEN DOOR REFERENCE IS EMPTY!");
+        Debug.LogError("Closed Door reference is missing!");
     }
 
+    // Show the open door model.
+    if (openDoor != null)
+    {
+        openDoor.SetActive(true);
+        Debug.Log("OPEN DOOR DISPLAYED: " + openDoor.name);
+    }
+    else
+    {
+        Debug.LogError("Open Door reference is missing!");
+    }
+
+    // Keep passage trigger active.
     if (passageTrigger != null)
     {
         passageTrigger.gameObject.SetActive(true);
         passageTrigger.enabled = true;
     }
 
-    Debug.Log("DOOR UNLOCK COMPLETE!");
+    Debug.Log("ROOM " + roomNumber + " DOOR OPENED!");
 }
 
 

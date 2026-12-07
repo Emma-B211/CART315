@@ -65,40 +65,42 @@ public class PuzzleButton : MonoBehaviour
     }
 
     
+
 public void Interact()
 {
-    Debug.LogError("TEST: NEW PUZZLEBUTTON SCRIPT IS RUNNING!");
-
     if (!interactable || puzzle == null)
-    {
-        Debug.LogError("Button has no assigned puzzle or is disabled!");
         return;
-    }
 
-    Debug.LogError("BUTTON: " + gameObject.name);
-    Debug.LogError("PUZZLE OBJECT: " + puzzle.gameObject.name);
-    Debug.LogError("PUZZLE ROOM: " + puzzle.roomNumber);
-
+    // Send the button press to the puzzle.
     puzzle.ButtonPressed(colourIndex);
+
+    // Restart the glow animation.
+    if (pressCoroutine != null)
+        StopCoroutine(pressCoroutine);
+
+    pressCoroutine = StartCoroutine(AnimateButton());
 }
 
-    private IEnumerator AnimateButton()
+
+    
+private IEnumerator AnimateButton()
+{
+    if (buttonMaterial == null ||
+        !buttonMaterial.HasProperty("_EmissionColor"))
     {
-        if (buttonMaterial == null ||
-            !buttonMaterial.HasProperty("_EmissionColor"))
-        {
-            pressCoroutine = null;
-            yield break;
-        }
-
-        buttonMaterial.SetColor("_EmissionColor", pressedGlow);
-
-        yield return new WaitForSeconds(pressDuration);
-
-        buttonMaterial.SetColor("_EmissionColor", Color.black);
-
         pressCoroutine = null;
+        yield break;
     }
+
+    buttonMaterial.EnableKeyword("_EMISSION");
+    buttonMaterial.SetColor("_EmissionColor", pressedGlow);
+
+    yield return new WaitForSeconds(pressDuration);
+
+    buttonMaterial.SetColor("_EmissionColor", Color.black);
+
+    pressCoroutine = null;
+}
 
     private void OnDestroy()
     {
