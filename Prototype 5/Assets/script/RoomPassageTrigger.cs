@@ -25,11 +25,6 @@ public class RoomPassageTrigger : MonoBehaviour
         if (roomDoor == null)
             return;
 
-        Debug.Log(
-            "PASSAGE TRIGGER ACTIVATED: Room " +
-            roomDoor.roomNumber
-        );
-
-        roomDoor.PlayerPassedThrough(other);
+        roomDoor.PlayerPassedThrough();
     }
 }

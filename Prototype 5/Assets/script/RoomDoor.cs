@@ -24,10 +24,10 @@ public class RoomDoor : MonoBehaviour
         get { return unlocked; }
     }
 
-   private void Awake()
-{
-    LockDoor();
-}
+    private void Awake()
+    {
+        LockDoor();
+    }
 
     public void LockDoor()
     {
@@ -39,6 +39,8 @@ public class RoomDoor : MonoBehaviour
             doorBlocker.enabled = true;
         }
 
+        // Keep the trigger component enabled, but it cannot
+        // progress the player while the door is locked.
         if (passageTrigger != null)
         {
             passageTrigger.gameObject.SetActive(true);
@@ -50,25 +52,41 @@ public class RoomDoor : MonoBehaviour
 
         if (openDoor != null)
             openDoor.SetActive(false);
-
-        Debug.Log("Room " + roomNumber + " door locked.");
     }
 
-  
+    
+
 public void UnlockDoor()
 {
-    Debug.Log("UNLOCK DOOR CALLED: " + gameObject.name);
-
     unlocked = true;
+
+    Debug.Log("DOOR UNLOCKING: " + gameObject.name);
 
     if (doorBlocker != null)
     {
         doorBlocker.enabled = false;
-        Debug.Log("Door blocker disabled.");
+        Debug.Log("DOOR BLOCKER DISABLED");
+    }
+
+    if (closedDoor != null)
+    {
+        closedDoor.SetActive(false);
+        Debug.Log("CLOSED DOOR HIDDEN");
+    }
+
+    if (openDoor != null)
+    {
+        openDoor.SetActive(true);
+
+        Debug.Log("OPEN DOOR ACTIVATED: " +
+                  openDoor.name);
+
+        Debug.Log("OPEN DOOR ACTIVE IN HIERARCHY: " +
+                  openDoor.activeInHierarchy);
     }
     else
     {
-        Debug.LogError("DOOR BLOCKER IS NOT ASSIGNED!");
+        Debug.LogError("OPEN DOOR REFERENCE IS EMPTY!");
     }
 
     if (passageTrigger != null)
@@ -77,51 +95,15 @@ public void UnlockDoor()
         passageTrigger.enabled = true;
     }
 
-    if (closedDoor != null)
-        closedDoor.SetActive(false);
-    else
-        Debug.LogWarning("Closed door model is not assigned.");
-
-    if (openDoor != null)
-        openDoor.SetActive(true);
-    else
-        Debug.LogWarning("Open door model is not assigned.");
-
-    Debug.Log(
-        "DOOR STATUS | Unlocked: " + unlocked +
-        " | Open Model Active: " +
-        (openDoor != null && openDoor.activeSelf)
-    );
+    Debug.Log("DOOR UNLOCK COMPLETE!");
 }
 
 
-    private void OnTriggerEnter(Collider other)
+    public void PlayerPassedThrough()
     {
-        if (!unlocked)
+        if (!unlocked || manager == null)
             return;
 
-        if (!other.CompareTag("Player"))
-            return;
-
-        PlayerPassedThrough(other);
-    }
-
-    public void PlayerPassedThrough(Collider other)
-    {
-        if (!unlocked)
-            return;
-
-        if (!other.CompareTag("Player"))
-            return;
-
-        if (manager != null)
-        {
-            Debug.Log("Player entering Room " + (roomNumber + 1));
-            manager.EnterNextRoom(roomNumber);
-        }
-        else
-        {
-            Debug.LogError("RoomDoor: LabLoopManager is not assigned!");
-        }
+        manager.EnterNextRoom(roomNumber);
     }
 }
