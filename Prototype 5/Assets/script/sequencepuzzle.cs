@@ -174,22 +174,53 @@ public class sequencepuzzle : MonoBehaviour
         RestoreNormalLightColors();
     }
 
-    public void StartPuzzle()
+    
+public void StartPuzzle()
+{
+    Debug.Log(
+        "START REQUEST | Room: " + roomNumber +
+        " | Sequence Count: " + sequence.Count +
+        " | Lights Configured: " + lightsConfigured
+    );
+
+    if (!lightsConfigured)
     {
-        if (solved || !lightsConfigured || sequence.Count == 0)
-            return;
-
-        if (sequenceCoroutine != null)
-            StopCoroutine(sequenceCoroutine);
-
-        solved = false;
-        acceptingInput = false;
-        playerProgress = 0;
-
-        TurnAllLightsOff();
-
-        sequenceCoroutine = StartCoroutine(PlaySequence());
+        Debug.LogError(
+            "ROOM " + roomNumber + " HAS MISSING LIGHT REFERENCES!"
+        );
+        return;
     }
+
+    // Generate a sequence if one doesn't exist.
+    if (sequence.Count == 0)
+    {
+        Debug.Log("Generating sequence for Room " + roomNumber);
+        GenerateSequence();
+    }
+
+    if (sequenceCoroutine != null)
+    {
+        StopCoroutine(sequenceCoroutine);
+        sequenceCoroutine = null;
+    }
+
+    solved = false;
+    acceptingInput = false;
+    playerProgress = 0;
+
+    foreach (PuzzleButton button in buttons)
+    {
+        if (button != null)
+            button.SetInteractable(true);
+    }
+
+    TurnAllLightsOff();
+
+    sequenceCoroutine = StartCoroutine(PlaySequence());
+
+    Debug.Log("ROOM " + roomNumber + ": LIGHT SEQUENCE STARTED!");
+}
+
 
     private IEnumerator PlaySequence()
     {
@@ -206,10 +237,15 @@ public class sequencepuzzle : MonoBehaviour
             yield return new WaitForSeconds(pauseBetweenLights);
         }
 
-        yield return new WaitForSeconds(pauseBeforePlayerInput);
+       yield return new WaitForSeconds(pauseBeforePlayerInput);
 
-        acceptingInput = true;
-        sequenceCoroutine = null;
+acceptingInput = true;
+sequenceCoroutine = null;
+
+Debug.Log(
+    "ROOM " + roomNumber +
+    ": SEQUENCE FINISHED - PLAYER INPUT ENABLED!"
+);
     }
 
     public void ButtonPressed(int colourIndex)

@@ -61,50 +61,46 @@ public void UnlockDoor()
 {
     unlocked = true;
 
-    // Disable the physical door collision.
+    // Remove the physical barrier.
     if (doorBlocker != null)
-    {
         doorBlocker.enabled = false;
-    }
 
-    // Hide the entire closed door model.
-    if (closedDoor != null)
-    {
-        closedDoor.SetActive(false);
-        Debug.Log("CLOSED DOOR HIDDEN: " + closedDoor.name);
-    }
-    else
-    {
-        Debug.LogError("Closed Door reference is missing!");
-    }
-
-    // Show the open door model.
-    if (openDoor != null)
-    {
-        openDoor.SetActive(true);
-        Debug.Log("OPEN DOOR DISPLAYED: " + openDoor.name);
-    }
-    else
-    {
-        Debug.LogError("Open Door reference is missing!");
-    }
-
-    // Keep passage trigger active.
+    // Keep the passage trigger active.
     if (passageTrigger != null)
     {
         passageTrigger.gameObject.SetActive(true);
         passageTrigger.enabled = true;
     }
 
-    Debug.Log("ROOM " + roomNumber + " DOOR OPENED!");
+    Debug.Log(
+        "ROOM " + roomNumber +
+        " COMPLETED! PASSAGE UNLOCKED!"
+    );
 }
 
 
     public void PlayerPassedThrough()
-    {
-        if (!unlocked || manager == null)
-            return;
+{
+    Debug.Log(
+        "DOOR CHECK | Room: " + roomNumber +
+        " | Unlocked: " + unlocked +
+        " | Manager Assigned: " + (manager != null)
+    );
 
-        manager.EnterNextRoom(roomNumber);
+    if (!unlocked)
+    {
+        Debug.LogWarning("DOOR IS STILL LOCKED!");
+        return;
     }
+
+    if (manager == null)
+    {
+        Debug.LogError("ROOM DOOR HAS NO LAB LOOP MANAGER!");
+        return;
+    }
+
+    Debug.Log("CALLING LAB LOOP MANAGER!");
+
+    manager.EnterNextRoom(roomNumber);
+}
 }

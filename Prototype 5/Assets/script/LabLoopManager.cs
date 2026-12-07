@@ -1,6 +1,6 @@
 
 using UnityEngine;
-using TMPro;
+
 
 public class LabLoopManager : MonoBehaviour
 {
@@ -20,8 +20,6 @@ public class LabLoopManager : MonoBehaviour
     [Header("Doors")]
     public RoomDoor[] doors = new RoomDoor[TOTAL_ROOMS];
 
-    [Header("UI")]
-    public TMP_Text messageText;
 
     private int currentRoom = 1;
     private bool resetting = false;
@@ -68,7 +66,7 @@ public class LabLoopManager : MonoBehaviour
 
         puzzles[0].StartPuzzle();
 
-        UpdateMessage("Room 1: Watch the light sequence.");
+        // UpdateMessage("Room 1: Watch the light sequence.");
     }
 
     private bool ValidateSetup()
@@ -194,52 +192,34 @@ public class LabLoopManager : MonoBehaviour
     }
 
     public void PuzzleSolved(int roomNumber)
+{
+    Debug.Log("PUZZLE SOLVED RECEIVED | ROOM: " + roomNumber);
+
+    if (roomNumber < 1 || roomNumber > TOTAL_ROOMS)
     {
-        Debug.Log(
-            "PUZZLE SOLVED: LabLoopManager received Room " +
-            roomNumber
-        );
-
-        int index = roomNumber - 1;
-
-        if (index < 0 || index >= TOTAL_ROOMS)
-        {
-            Debug.LogError("Invalid room number: " + roomNumber);
-            return;
-        }
-
-        if (roomNumber != currentRoom)
-        {
-            Debug.LogError(
-                "ROOM MISMATCH! Solved: " + roomNumber +
-                " Current: " + currentRoom
-            );
-
-            return;
-        }
-
-        if (doors[index] == null)
-        {
-            Debug.LogError(
-                "Door reference missing for Room " + roomNumber
-            );
-
-            return;
-        }
-
-        doors[index].UnlockDoor();
-
-        UpdateMessage(
-            "PUZZLE COMPLETE!\n" +
-            "Room " + roomNumber +
-            " completed! The door is unlocked."
-        );
-
-        Debug.Log(
-            "SUCCESS: Room " + roomNumber +
-            " door unlocked!"
-        );
+        Debug.LogError("INVALID ROOM NUMBER!");
+        return;
     }
+
+    int index = roomNumber - 1;
+
+    if (doors[index] == null)
+    {
+        Debug.LogError("DOOR REFERENCE MISSING FOR ROOM " + roomNumber);
+        return;
+    }
+
+    Debug.Log(
+        "UNLOCKING DOOR: " + doors[index].name +
+        " | DOOR ROOM: " + doors[index].roomNumber
+    );
+
+    doors[index].UnlockDoor();
+
+    Debug.Log(
+        "DOOR UNLOCK STATUS: " + doors[index].IsUnlocked
+    );
+}
 
     public void PuzzleFailed()
     {
@@ -253,42 +233,69 @@ public class LabLoopManager : MonoBehaviour
         ResetExperiment(false);
     }
 
-    public void EnterNextRoom(int completedRoom)
+   
+
+
+public void EnterNextRoom(int completedRoom)
+{
+    Debug.Log("ENTER NEXT ROOM CALLED: " + completedRoom);
+
+    if (resetting || changingRoom)
     {
-        if (resetting || changingRoom)
-            return;
-
-        if (completedRoom != currentRoom)
-            return;
-
-        if (completedRoom < 1 || completedRoom > TOTAL_ROOMS)
-            return;
-
-        if (!doors[completedRoom - 1].IsUnlocked)
-            return;
-
-        changingRoom = true;
-
-        if (completedRoom == TOTAL_ROOMS)
-        {
-            ResetExperiment(true);
-            changingRoom = false;
-            return;
-        }
-
-        currentRoom++;
-
-        MovePlayerToRoom(currentRoom);
-
-        UpdateMessage(
-            "Room " + currentRoom +
-            ": Watch the light sequence."
-        );
-
-        puzzles[currentRoom - 1].StartPuzzle();
-
-        changingRoom = false;
+        Debug.LogWarning("ROOM CHANGE BLOCKED: Resetting or changing room.");
+        return;
     }
+
+    if (completedRoom != currentRoom)
+    {
+        Debug.LogError("ROOM NUMBER MISMATCH!");
+        return;
+    }
+
+    if (!doors[completedRoom - 1].IsUnlocked)
+    {
+        Debug.LogError("DOOR IS NOT UNLOCKED!");
+        return;
+    }
+
+    changingRoom = true;
+
+    if (completedRoom == TOTAL_ROOMS)
+    {
+        ResetExperiment(true);
+        changingRoom = false;
+        return;
+    }
+
+    currentRoom++;
+
+    Debug.Log("ADVANCING TO ROOM: " + currentRoom);
+
+    MovePlayerToRoom(currentRoom);
+
+    sequencepuzzle nextPuzzle = puzzles[currentRoom - 1];
+
+    if (nextPuzzle == null)
+    {
+        Debug.LogError("ROOM " + currentRoom + " PUZZLE IS MISSING!");
+        changingRoom = false;
+        return;
+    }
+
+    Debug.Log("NEXT PUZZLE FOUND: " + nextPuzzle.name);
+
+    nextPuzzle.GenerateSequence();
+
+    Debug.Log("SEQUENCE GENERATED FOR ROOM " + currentRoom);
+
+    nextPuzzle.StartPuzzle();
+
+    Debug.Log("ROOM " + currentRoom + " PUZZLE START REQUEST SENT!");
+
+    changingRoom = false;
+}
+
+
 
     public void ResetExperiment(bool playerWon)
     {
@@ -310,11 +317,11 @@ public class LabLoopManager : MonoBehaviour
 
         puzzles[0].StartPuzzle();
 
-        UpdateMessage(
-            playerWon
-                ? "EXPERIMENT COMPLETE!\nYou solved all three rooms!"
-                : "INCORRECT SEQUENCE!\nReturning to Room 1."
-        );
+        // UpdateMessage(
+        //     playerWon
+        //         ? "EXPERIMENT COMPLETE!\nYou solved all three rooms!"
+        //         : "INCORRECT SEQUENCE!\nReturning to Room 1."
+        // );
 
         resetting = false;
     }
@@ -333,18 +340,18 @@ public class LabLoopManager : MonoBehaviour
         characterController.enabled = true;
     }
 
-    private void UpdateMessage(string message)
-    {
-        if (messageText != null)
-        {
-            messageText.text = message;
-            messageText.gameObject.SetActive(true);
-        }
-        else
-        {
-            Debug.LogWarning(
-                "LabLoopManager: Message Text is not assigned!"
-            );
-        }
-    }
+    // private void UpdateMessage(string message)
+    // {
+    //     if (messageText != null)
+    //     {
+    //         messageText.text = message;
+    //         messageText.gameObject.SetActive(true);
+    //     }
+    //     else
+    //     {
+    //         Debug.LogWarning(
+    //             "LabLoopManager: Message Text is not assigned!"
+    //         );
+    //     }
+    // }
 }
